@@ -123,7 +123,24 @@ fn shared_document_contract_corpus() {
                 assert_eq!(json, text, "{}", case["name"]);
             });
         } else {
-            assert_eq!(parsed.code, ERR_ARGUMENT.wire(), "{}", case["name"]);
+            Python::attach(|py| {
+                let value = Py::new(py, parsed).unwrap();
+                let code: String = value.bind(py).getattr("code").unwrap().extract().unwrap();
+                assert_eq!(code, ERR_ARGUMENT.wire(), "{}", case["name"]);
+            });
         }
     }
+}
+
+// REQ-SEP-0003: malformed documents retain the validator diagnostic.
+#[test]
+fn invalid_severity_preserves_the_specific_cause() {
+    run(r#"
+import json
+bad = dict(json.loads(source), severity="fatal")
+failure = m.from_json(json.dumps(bad))
+assert failure.code == ERR_ARGUMENT
+assert "invalid severity" in failure.message
+assert "invalid severity" in json.loads(failure.to_json())["cause"][0]["message"]
+"#);
 }

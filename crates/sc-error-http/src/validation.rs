@@ -43,21 +43,18 @@ fn integer(text: &str) -> bool {
     needed <= 0 || zeros as i128 >= needed
 }
 
+// Keep numeric spellings intact until foreign os_error values have been checked.
+// Serde checks required fields and rejects duplicates in the same pass.
 #[derive(Deserialize)]
-struct Document<'a> {
-    schema: String,
-    code: String,
-    #[serde(rename = "class")]
-    _class: String,
-    severity: String,
-    #[serde(rename = "message")]
-    _message: String,
-    #[serde(borrow)]
-    details: &'a RawValue,
-    #[serde(rename = "hints")]
-    _hints: Vec<String>,
-    #[serde(borrow)]
-    cause: Vec<&'a RawValue>,
+pub(crate) struct RawDocument<R> {
+    pub schema: String,
+    pub code: String,
+    pub class: String,
+    pub severity: String,
+    pub message: String,
+    pub details: R,
+    pub hints: Vec<String>,
+    pub cause: Vec<R>,
 }
 
 /// Checks an sc-error/1 JSON document, including nested and foreign causes.
@@ -66,47 +63,62 @@ struct Document<'a> {
 /// # Errors
 /// Returns an argument error naming the invalid part of the document.
 pub fn validate_document(text: &str) -> Result<(), Error> {
-    let root: &RawValue =
-        serde_json::from_str(text).map_err(|error| invalid("invalid JSON").with_source(error))?;
-    let mut pending = vec![root];
-    while let Some(raw) = pending.pop() {
-        if !raw.get().trim_start().starts_with('{') {
-            return Err(invalid("expected an object"));
+    let document = parse_object(text)?;
+    validate(&document)
+}
+
+fn parse_object(text: &str) -> Result<RawDocument<&RawValue>, Error> {
+    if !text.trim_start().starts_with('{') {
+        return Err(invalid("expected an object"));
+    }
+    serde_json::from_str(text)
+        .map_err(|error| invalid("missing or invalid document fields").with_source(error))
+}
+
+fn check_fields<R: std::ops::Deref<Target = RawValue>>(
+    document: &RawDocument<R>,
+) -> Result<(), Error> {
+    if document.schema != "sc-error/1" {
+        return Err(invalid("schema must be sc-error/1"));
+    }
+    if !valid_code(&document.code) {
+        return Err(invalid("invalid code"));
+    }
+    if !matches!(document.severity.as_str(), "error" | "warning" | "info") {
+        return Err(invalid("invalid severity"));
+    }
+    if !document.details.get().trim_start().starts_with('{') {
+        return Err(invalid("details must be an object"));
+    }
+    Ok(())
+}
+
+pub(crate) fn validate<R: std::ops::Deref<Target = RawValue>>(
+    document: &RawDocument<R>,
+) -> Result<(), Error> {
+    check_fields(document)?;
+    let mut pending: Vec<&RawValue> = document.cause.iter().map(std::ops::Deref::deref).collect();
+    while let Some(cause) = pending.pop() {
+        let foreign: BTreeMap<String, &RawValue> = serde_json::from_str(cause.get())
+            .map_err(|error| invalid("cause links must be objects").with_source(error))?;
+        if foreign.contains_key("schema") {
+            let nested = parse_object(cause.get())?;
+            check_fields(&nested)?;
+            pending.extend(nested.cause);
+            continue;
         }
-        let document: Document<'_> = serde_json::from_str(raw.get())
-            .map_err(|error| invalid("missing or invalid document fields").with_source(error))?;
-        if document.schema != "sc-error/1" {
-            return Err(invalid("schema must be sc-error/1"));
-        }
-        if !valid_code(&document.code) {
-            return Err(invalid("invalid code"));
-        }
-        if !matches!(document.severity.as_str(), "error" | "warning" | "info") {
-            return Err(invalid("invalid severity"));
-        }
-        if !document.details.get().trim_start().starts_with('{') {
-            return Err(invalid("details must be an object"));
-        }
-        for cause in document.cause {
-            let foreign: BTreeMap<String, &RawValue> = serde_json::from_str(cause.get())
-                .map_err(|error| invalid("cause links must be objects").with_source(error))?;
-            if foreign.contains_key("schema") {
-                pending.push(cause);
-                continue;
-            }
-            let string = |key: &str| {
-                foreign
-                    .get(key)
-                    .is_some_and(|value| serde_json::from_str::<String>(value.get()).is_ok())
-            };
-            if !string("message")
-                || (foreign.contains_key("kind") && !string("kind"))
-                || !foreign
-                    .get("os_error")
-                    .is_none_or(|value| value.get() == "null" || integer(value.get()))
-            {
-                return Err(invalid("invalid foreign cause"));
-            }
+        let string = |key: &str| {
+            foreign
+                .get(key)
+                .is_some_and(|value| serde_json::from_str::<String>(value.get()).is_ok())
+        };
+        if !string("message")
+            || (foreign.contains_key("kind") && !string("kind"))
+            || !foreign
+                .get("os_error")
+                .is_none_or(|value| value.get() == "null" || integer(value.get()))
+        {
+            return Err(invalid("invalid foreign cause"));
         }
     }
     Ok(())

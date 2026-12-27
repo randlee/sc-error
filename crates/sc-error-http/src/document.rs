@@ -1,7 +1,8 @@
 use std::error::Error as StdError;
 
+use crate::validation::{self, RawDocument};
 use sc_error::{Error, Field};
-use serde_json::Value;
+use serde_json::{Value, value::RawValue};
 
 /// The serde form of an sc-error/1 document. [REQ-SEH-0005]
 #[derive(Clone, Debug, PartialEq, serde::Serialize)]
@@ -25,64 +26,37 @@ pub struct ErrorDocument {
     pub cause: Vec<Value>,
 }
 
-fn take<T: serde::de::DeserializeOwned, E: serde::de::Error>(
-    fields: &mut serde_json::Map<String, Value>,
-    key: &'static str,
-) -> Result<T, E> {
-    let value = fields.remove(key).ok_or_else(|| E::missing_field(key))?;
-    serde_json::from_value(value).map_err(E::custom)
-}
-
 impl<'de> serde::Deserialize<'de> for ErrorDocument {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let mut fields = deserializer.deserialize_map(DocumentVisitor)?;
+        use serde::de::Error as _;
+        let fields = deserializer.deserialize_map(DocumentVisitor)?;
+        validation::validate(&fields).map_err(D::Error::custom)?;
         Ok(Self {
-            schema: take(&mut fields, "schema")?,
-            code: take(&mut fields, "code")?,
-            class: take(&mut fields, "class")?,
-            severity: take(&mut fields, "severity")?,
-            message: take(&mut fields, "message")?,
-            details: take(&mut fields, "details")?,
-            hints: take(&mut fields, "hints")?,
-            cause: take(&mut fields, "cause")?,
+            schema: fields.schema,
+            code: fields.code,
+            class: fields.class,
+            severity: fields.severity,
+            message: fields.message,
+            details: serde_json::from_str(fields.details.get()).map_err(D::Error::custom)?,
+            hints: fields.hints,
+            cause: fields
+                .cause
+                .iter()
+                .map(|link| serde_json::from_str(link.get()))
+                .collect::<Result<_, _>>()
+                .map_err(D::Error::custom)?,
         })
     }
 }
 
 struct DocumentVisitor;
 impl<'de> serde::de::Visitor<'de> for DocumentVisitor {
-    type Value = serde_json::Map<String, Value>;
+    type Value = RawDocument<Box<RawValue>>;
     fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         formatter.write_str("an sc-error/1 document object")
     }
-    fn visit_map<A: serde::de::MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
-        use serde::de::Error as _;
-        const FIELDS: &[&str] = &[
-            "schema", "code", "class", "severity", "message", "details", "hints", "cause",
-        ];
-        let mut entries: Vec<(String, Box<serde_json::value::RawValue>)> = Vec::new();
-        while let Some(key) = map.next_key::<String>()? {
-            if let Some(field) = FIELDS.iter().copied().find(|field| *field == key)
-                && entries.iter().any(|(seen, _)| seen == field)
-            {
-                return Err(A::Error::duplicate_field(field));
-            }
-            entries.push((key, map.next_value()?));
-        }
-        let text = format!(
-            "{{{}}}",
-            entries
-                .iter()
-                .map(|(key, value)| format!(
-                    "{}:{}",
-                    Field::Text(key.clone()).to_json(),
-                    value.get()
-                ))
-                .collect::<Vec<_>>()
-                .join(",")
-        );
-        crate::validate_document(&text).map_err(A::Error::custom)?;
-        serde_json::from_str(&text).map_err(A::Error::custom)
+    fn visit_map<A: serde::de::MapAccess<'de>>(self, map: A) -> Result<Self::Value, A::Error> {
+        serde::Deserialize::deserialize(serde::de::value::MapAccessDeserializer::new(map))
     }
 }
 

@@ -16,7 +16,13 @@ fn sc_error(module: &Bound<'_, PyModule>) -> PyResult<()> {
 
 let error = ::sc_error::Error::argument("count", "an integer", "abc");
 let value = ScError::from(&error);
-assert_eq!(value.code, ::sc_error::standard::ERR_ARGUMENT.wire());
+Python::attach(|py| -> PyResult<()> {
+    let instance = Py::new(py, value)?;
+    let code: String = instance.bind(py).getattr("code")?.extract()?;
+    assert_eq!(code, ::sc_error::standard::ERR_ARGUMENT.wire());
+    Ok(())
+})?;
+# Ok::<(), PyErr>(())
 ```
 
 In Python, check the code returned by the host. Invalid document text returns

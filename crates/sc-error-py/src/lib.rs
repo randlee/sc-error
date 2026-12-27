@@ -6,15 +6,15 @@ use pyo3::prelude::*;
 #[derive(Clone, Debug)]
 pub struct ScError {
     #[pyo3(get)]
-    pub code: String,
+    code: String,
     #[pyo3(get, name = "class_")]
-    pub class: String,
+    class: String,
     #[pyo3(get)]
-    pub severity: String,
+    severity: String,
     #[pyo3(get)]
-    pub message: String,
+    message: String,
     #[pyo3(get)]
-    pub hints: Vec<String>,
+    hints: Vec<String>,
     json: String,
 }
 
@@ -50,19 +50,17 @@ impl From<&sc_error::Error> for ScError {
     }
 }
 
-fn parse(text: &str) -> Option<ScError> {
-    if sc_error_http::validate_document(text).is_err() {
-        return None;
-    }
-    let fields: std::collections::BTreeMap<String, &serde_json::value::RawValue> =
-        serde_json::from_str(text).ok()?;
-    let string = |key: &str| serde_json::from_str::<String>(fields.get(key)?.get()).ok();
-    Some(ScError {
-        code: string("code")?,
-        class: string("class")?,
-        severity: string("severity")?,
-        message: string("message")?,
-        hints: serde_json::from_str(fields.get("hints")?.get()).ok()?,
+fn parse(text: &str) -> Result<ScError, sc_error::Error> {
+    let document: sc_error_http::ErrorDocument = serde_json::from_str(text).map_err(|source| {
+        sc_error::Error::argument("text", "an sc-error/1 document", &source).with_source(source)
+    })?;
+    Ok(ScError {
+        code: document.code,
+        class: document.class,
+        severity: document.severity,
+        message: document.message,
+        hints: document.hints,
+        // Preserve the original spelling, including integers larger than u64.
         json: text.to_owned(),
     })
 }
@@ -72,9 +70,7 @@ fn parse(text: &str) -> Option<ScError> {
 #[pyfunction]
 #[must_use]
 pub fn from_json(text: &str) -> ScError {
-    parse(text).unwrap_or_else(|| {
-        (&sc_error::Error::argument("text", "an sc-error/1 document", "invalid document")).into()
-    })
+    parse(text).unwrap_or_else(|error| ScError::from(&error))
 }
 
 /// Registers `ScError` and `from_json` on a host crate's module.
