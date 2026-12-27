@@ -1,0 +1,35 @@
+# sc-error-http
+
+HTTP status mapping and sc-error/1 response bodies, with an optional axum adapter.
+The crate has its own workspace and no sc-runtime dependency. It is released at
+0.2.1 alongside sc-error, with a dependency floor of sc-error 0.2.0 (D60, D63).
+
+```rust
+use sc_error::{Error, standard};
+use sc_error_http::{ErrorDocument, response};
+
+let error = Error::argument("limit", "a positive integer", "zero");
+let table = [(standard::ARGUMENT, 422)];
+let reply = response(&error, &table);
+assert_eq!(reply.status(), 422);
+assert_eq!(reply.headers()["content-type"], "application/json");
+assert_eq!(reply.body(), &error.to_json());
+assert_eq!(ErrorDocument::from(&error).to_json(), error.to_json());
+```
+
+`DEFAULT_STATUS` maps ARGUMENT and USAGE to 400, and IO and INTERNAL to 500.
+Caller tables use the first matching class name; unmatched classes use 500.
+An invalid HTTP status in a caller table is rendered as 500.
+
+`ErrorDocument` implements serde serialization and deserialization. Its eight
+public fields mirror sc-error/1. `to_json()` preserves sc-error's field order,
+control-character escaping and floating-point spelling; ordinary serde output
+is JSON-value equivalent. Unknown input keys are ignored.
+
+Enable the `axum` feature to use `HttpError::new(error)` or
+`HttpError::with_table(error, table)` as an axum `IntoResponse` value. Axum is
+absent from the default dependency graph.
+
+The governing records are copied unchanged into `docs/requirements.md`.
+The crate is MIT licensed. Run `cargo test` and `cargo test --features axum`
+from this folder; the repository CI checks both builds.
