@@ -94,3 +94,27 @@ fn a_renamed_variable_never_takes_the_name_of_another_parameter() {
     let read = alike::Alike::of(&error).map(|value| value.to_string());
     assert_eq!(read.as_deref(), Some("4 5"));
 }
+
+#[allow(non_snake_case, reason = "a parameter may have any name")]
+mod capitals {
+    /// A constant of the user, next to the declaration.
+    pub const LIMIT: i32 = 1;
+
+    sc_error::error_codes! {
+        classes { STORE }
+        pub enum Capitals;
+        FULL(ALL: i32, CLASSES, CATALOG: str) => STORE, Error, "{ALL} {CLASSES} {CATALOG}", "";
+        OTHER(FULL: i32, OTHER: i32, STORE: i32, LIMIT: i32, TYPE: i32, type_: i32)
+            => STORE, Error, "{FULL} {OTHER} {STORE} {LIMIT} {TYPE} {type_}", "";
+    }
+}
+
+#[test]
+fn a_parameter_may_have_the_name_of_a_constant() {
+    assert_eq!(capitals::LIMIT, 1);
+    let read = |error| capitals::Capitals::of(&error).map(|value| value.to_string());
+    assert_eq!(read(capitals::full(1, "b", "c")).as_deref(), Some("1 b c"));
+    let other = capitals::other(1, 2, 3, 4, 5, 6);
+    assert_eq!(other.to_string(), "1 2 3 4 5 6");
+    assert_eq!(read(other).as_deref(), Some("1 2 3 4 5 6"));
+}

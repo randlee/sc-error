@@ -42,7 +42,7 @@ pub struct Row {
 
 pub struct Param {
     pub name: Ident,
-    /// The variable that holds it; its name when no class or constructor has that name.
+    /// The variable that holds it; its name unless `with_locals` had to change it.
     pub local: Ident,
     /// A supported scalar type; `None` for text.
     pub scalar: Option<Ident>,
@@ -426,8 +426,9 @@ fn shown(params: &[Param], message: &[Piece], hint: &[Piece]) -> Result<(), Faul
     Ok(())
 }
 
-/// Renames each variable that cannot have the name of its parameter: a class is a constant,
-/// and the name of the code would hide the constructor. A new name is free in the whole row.
+/// Renames each variable that cannot have the name of its parameter: a class or a name with a
+/// capital can be a constant, and the name of the code would hide the constructor. A new name
+/// is lower case and free in the whole row.
 fn with_locals(
     mut params: Vec<Param>,
     code: &Ident,
@@ -439,7 +440,8 @@ fn with_locals(
     taken.extend(params.iter().map(|param| plain(&param.name)));
     for param in &mut params {
         let mut local = plain(&param.name);
-        if taken[..reserved].contains(&local) {
+        if taken[..reserved].contains(&local) || local.contains(char::is_uppercase) {
+            local = local.to_lowercase() + "_";
             while taken.contains(&local) {
                 local.push('_');
             }

@@ -36,6 +36,15 @@ def test_the_sample_catalog_is_valid() -> None:
     CATALOG.validate(sample)
 
 
+def test_the_sample_overlay_is_valid() -> None:
+    definitions = load(ROOT / "crates/sc-error/schema/catalog-1.json")["$defs"]
+    overlay = Draft202012Validator({"$ref": "#/$defs/overlay", "$defs": definitions})
+    sample = load(FIXTURES / "overlay.sample.json")
+    overlay.validate(sample)
+    del sample["adapter"]
+    assert not overlay.is_valid(sample)
+
+
 @pytest.mark.parametrize("name", sorted(load(FIXTURES / "documents.sample.json")))
 def test_every_way_to_build_an_error_gives_a_valid_document(name: str) -> None:
     DOCUMENT.validate(load(FIXTURES / "documents.sample.json")[name])
