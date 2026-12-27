@@ -25,25 +25,33 @@ pub struct ErrorDocument {
     pub cause: Vec<Value>,
 }
 
-fn take<T: serde::de::DeserializeOwned>(
+fn take<T: serde::de::DeserializeOwned, E: serde::de::Error>(
     fields: &mut serde_json::Map<String, Value>,
     key: &'static str,
-) -> Result<T, serde_json::Error> {
-    let value = fields
-        .remove(key)
-        .ok_or_else(|| <serde_json::Error as serde::de::Error>::missing_field(key))?;
-    serde_json::from_value(value)
+) -> Result<T, E> {
+    let value = fields.remove(key).ok_or_else(|| E::missing_field(key))?;
+    serde_json::from_value(value).map_err(E::custom)
 }
 
 impl<'de> serde::Deserialize<'de> for ErrorDocument {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        deserializer.deserialize_map(DocumentVisitor)
+        let mut fields = deserializer.deserialize_map(DocumentVisitor)?;
+        Ok(Self {
+            schema: take(&mut fields, "schema")?,
+            code: take(&mut fields, "code")?,
+            class: take(&mut fields, "class")?,
+            severity: take(&mut fields, "severity")?,
+            message: take(&mut fields, "message")?,
+            details: take(&mut fields, "details")?,
+            hints: take(&mut fields, "hints")?,
+            cause: take(&mut fields, "cause")?,
+        })
     }
 }
 
 struct DocumentVisitor;
 impl<'de> serde::de::Visitor<'de> for DocumentVisitor {
-    type Value = ErrorDocument;
+    type Value = serde_json::Map<String, Value>;
     fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         formatter.write_str("an sc-error/1 document object")
     }
@@ -74,21 +82,7 @@ impl<'de> serde::de::Visitor<'de> for DocumentVisitor {
                 .join(",")
         );
         crate::validate_document(&text).map_err(A::Error::custom)?;
-        let mut fields = serde_json::from_str::<serde_json::Map<String, Value>>(&text)
-            .map_err(A::Error::custom)?;
-        let document = (|| -> Result<ErrorDocument, serde_json::Error> {
-            Ok(ErrorDocument {
-                schema: take(&mut fields, "schema")?,
-                code: take(&mut fields, "code")?,
-                class: take(&mut fields, "class")?,
-                severity: take(&mut fields, "severity")?,
-                message: take(&mut fields, "message")?,
-                details: take(&mut fields, "details")?,
-                hints: take(&mut fields, "hints")?,
-                cause: take(&mut fields, "cause")?,
-            })
-        })();
-        document.map_err(A::Error::custom)
+        serde_json::from_str(&text).map_err(A::Error::custom)
     }
 }
 
