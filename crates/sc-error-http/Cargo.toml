@@ -1,6 +1,6 @@
 [package]
 name = "sc-error-http"
-version = "0.2.1"
+version.workspace = true
 edition = "2024"
 rust-version = "1.94.1"
 authors = ["Randlee"]
@@ -11,10 +11,8 @@ readme = "README.md"
 keywords = ["error", "http", "axum"]
 categories = ["web-programming", "rust-patterns"]
 
-[workspace]
-
 [dependencies]
-sc-error = ">=0.2.0"
+sc-error.workspace = true
 serde = { version = "1", features = ["derive"] }
 # preserve_order: details/cause keys keep wire order; float_roundtrip: exact f64 parse.
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
@@ -28,11 +26,5 @@ tokio = { version = "1", features = ["macros", "rt"] }
 default = []
 axum = ["dep:axum"]
 
-[lints.rust]
-unsafe_code = "forbid"
-missing_debug_implementations = "warn"
-
-[lints.clippy]
-all = { level = "warn", priority = -1 }
-pedantic = { level = "warn", priority = -1 }
-cargo = { level = "warn", priority = -1 }
+[lints]
+workspace = true

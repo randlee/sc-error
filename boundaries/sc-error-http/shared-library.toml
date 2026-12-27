@@ -1,0 +1,33 @@
+boundary_id = "BOUNDARY-ScErrorHttp"
+owner_package = "sc-error-http"
+owner_crate_path = "sc_error_http"
+name = "ScErrorHttpSharedLibrary"
+
+[public]
+facade = "ErrorDocument,StatusTable,DEFAULT_STATUS,status_for_class,status,response,HttpError"
+
+[implementation]
+type = "shared_library"
+module = "sc_error_http"
+visibility = "public"
+constructor = "none"
+
+[composition]
+roots = ["response"]
+
+[dependencies]
+allowed_dependents = []
+allowed_dependencies = ["sc-error", "serde", "serde_json", "http", "axum"]
+allowed_dev_dependencies = ["tokio"]
+forbidden_edges = []
+
+[references]
+scope = "outside_owner_crate"
+forbidden = ["ATM_HOME", "agent_team_mail", "atm_core"]
+
+[testing]
+allowed_test_double_paths = []
+forbidden_test_bypasses = []
+
+[status]
+state = "concrete_landed"
