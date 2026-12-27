@@ -17,8 +17,9 @@ roots = ["response"]
 
 [dependencies]
 allowed_dependents = []
-allowed_dependencies = ["sc-error", "serde", "serde_json", "http", "axum"]
-allowed_dev_dependencies = ["tokio"]
+# Workspace edges only; third-party features are checked by the Cargo graph tests.
+allowed_dependencies = ["sc-error"]
+allowed_dev_dependencies = []
 forbidden_edges = []
 
 [references]
