@@ -41,8 +41,8 @@ A repeated detail key replaces the value at its first insertion position.
 The keys inside an attached `Field::Object` are written as given, so they must be different.
 Attaching a typed detail also retains its typed Rust read through `detail`.
 
-The detail keys this crate writes are `argument` (name, expected, given) and `path`.
-Every other key belongs to the library that declares the code.
+The standard codes use the detail keys `argument` (name, expected, given) and `path`.
+Other keys are chosen by the library that declares the row or by the code that attaches the detail.
 `Error::io(path, source)` always carries the affected path and the original
 I/O cause. There is no path-free `From<std::io::Error>` conversion.
 

@@ -55,9 +55,10 @@ From then on, sc-compose's ADR-0029 says only how sc-compose uses the crates.
 - A parameter may name a type: `i32`, `i64`, `u32`, `u64`, `usize`, `f64`, `bool`, `str` or `ulid`. Its value then
   also appears in the details under its name. A quoted label is documentation only.
 - Every parameter is in the message or the hint, or is marked `#[detail]`; never both.
-- The names a user gives to classes, codes and parameters must not make the generated code fail. Known gaps: a
-  parameter named `self` or `Self`, and a parameter with the name of a constant or unit struct in the same module that
-  has no capital letter. They are compile errors; another parameter name avoids them.
+- The names a user gives to classes, codes and parameters must not make the generated code fail. Known gaps, all
+  compile errors that another parameter name avoids: a parameter named `self`, `super`, `crate` or `_`; `Self` when an
+  enum is generated; and a name without a capital letter that is also a constant, static, unit struct or tuple struct in
+  scope.
 - The macro never adds `Eq` or `Hash` to a generated enum with values. Users derive them, so adding them would break
   users. The `kind` enum and the enums of `error_group!` have both.
 - `error_group!` declares an enum over codes of any crates. With `covers`, a code that is missing from the enum is a
@@ -93,8 +94,10 @@ From then on, sc-compose's ADR-0029 says only how sc-compose uses the crates.
 - The `conformance` feature supplies `full_failure`, an error that fills every field, for the tests of adapters.
 - Every constructor and `with_` method has a sample document that is checked against the schema. The list of cases is
   kept by hand.
-- For other languages the crate ships the schema, the guide (C and Python) and `full_failure`. An HTTP body is the
-  document itself.
+- `sc-error` is the reference for every product that adopts this pattern. It ships the schema, documentation with an
+  example of the path from library to CLI, to Python and to HTTP, and a conformance test that other adapters reuse.
+  Known gap: there is no such example yet. The guide describes the C and Python boundaries in words, and for the
+  conformance test the crate supplies `full_failure`, with which an adapter writes its own comparison.
 
 ### 6. The catalog
 

@@ -3,7 +3,7 @@
 use core::fmt;
 use core::hash::{Hash, Hasher};
 
-/// Data of a declared class; built by `error_codes!` only.
+/// Data of a declared class; built by `error_codes!`, and by hand only for the conformance probe.
 #[derive(Debug)]
 pub struct ClassRow {
     /// Class name, for example `RESOLVE`.
