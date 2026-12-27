@@ -1,0 +1,98 @@
+//! Embedded Python contract tests for REQ-SEP-0002, REQ-SEP-0003 and NFR-RUN-0009.
+use pyo3::{prelude::*, types::PyDict};
+use sc_error::standard::ERR_ARGUMENT;
+use sc_error_py::ScError;
+use std::ffi::CString;
+
+fn run(script: &str) {
+    Python::attach(|py| {
+        let module = PyModule::new(py, "sc_error").unwrap();
+        sc_error_py::register(&module).unwrap();
+        let globals = PyDict::new(py);
+        globals.set_item("m", module).unwrap();
+        globals
+            .set_item("ERR_ARGUMENT", ERR_ARGUMENT.wire())
+            .unwrap();
+        let error = sc_error::Error::argument("size", "integer", "abc")
+            .with_hint("choose a number")
+            .with_field("active", true)
+            .with_source(sc_error::Error::internal("nested"));
+        globals.set_item("source", error.to_json()).unwrap();
+        globals.set_item("value", ScError::from(&error)).unwrap();
+        let src = CString::new(script).unwrap();
+        if let Err(e) = py.run(&src, Some(&globals), None) {
+            panic!("python failed: {e}\n{script}");
+        }
+    });
+}
+
+// REQ-SEP-0002, D3
+#[test]
+fn rust_fields_match_the_complete_document_and_are_frozen() {
+    run(r#"
+import json
+doc = json.loads(source)
+assert doc["cause"]
+for e in (value, m.from_json(source)):
+    assert isinstance(e, m.ScError)
+    assert e.to_json() == source
+    assert e.code == ERR_ARGUMENT
+    assert not hasattr(e, "class")
+    for name in ("code", "class_", "severity", "message", "details", "hints"):
+        assert getattr(e, name) == doc["class" if name == "class_" else name]
+    for name in ("code", "class_", "severity", "message", "details", "hints", "extra"):
+        try:
+            setattr(e, name, "changed")
+        except AttributeError:
+            pass
+        else:
+            raise AssertionError(name)
+    e.details["argument"].clear()
+    e.hints.clear()
+    assert e.details == doc["details"]
+    assert e.hints == doc["hints"]
+"#);
+}
+
+// REQ-SEP-0002
+#[test]
+fn dotted_code_is_text_and_nested_details_survive() {
+    run(r#"
+import json
+doc = dict(json.loads(source), code="A.B_2", details={"k": [1, None, True, 10**30 + 1]},
+           severity="warning", cause=[{"message":"io","kind":"Other","os_error":None}])
+text = json.dumps(doc, indent=2)
+e = m.from_json(text)
+assert type(e.code) is str and e.code == "A.B_2"
+assert e.details == doc["details"]
+assert e.to_json() == text
+"#);
+}
+
+// REQ-SEP-0003, D46, D47
+#[test]
+fn invalid_documents_return_argument_values() {
+    run(r#"
+import json
+def refused(text):
+    e = m.from_json(text)
+    assert isinstance(e, m.ScError)
+    assert e.code == ERR_ARGUMENT, text
+    assert e.class_ == "ARGUMENT"
+    assert e.details["argument"]["name"] == "text"
+
+for bad in ("not json", "[]", "{}"):
+    refused(bad)
+doc = dict(json.loads(source), code="A.B")
+for key in ("schema","code","class","severity","message","details","hints","cause"):
+    missing = doc.copy()
+    del missing[key]
+    refused(json.dumps(missing))
+for change in (dict(schema="sc-error/2"), dict(code="A..B"), dict(code="a"),
+               dict(code="1ABC"), dict(severity="fatal"), dict(message=1),
+               {"class":False}, dict(details=[]), dict(hints=[42]), dict(cause={}),
+               dict(cause=[None]), dict(cause=[{"message":"io", "kind":1}]), dict(cause=[{"message":"bad","os_error":"x"}]),
+               dict(cause=[dict(doc, severity="fatal")])):
+    refused(json.dumps(doc | change))
+"#);
+}
