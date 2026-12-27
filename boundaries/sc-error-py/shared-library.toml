@@ -1,0 +1,33 @@
+boundary_id = "BOUNDARY-ScErrorPy"
+owner_package = "sc-error-py"
+owner_crate_path = "sc_error_py"
+name = "ScErrorPySharedLibrary"
+
+[public]
+facade = "ScError,from_json,register"
+
+[implementation]
+type = "shared_library"
+module = "sc_error_py"
+visibility = "public"
+constructor = "none"
+
+[composition]
+roots = ["register"]
+
+[dependencies]
+allowed_dependents = []
+allowed_dependencies = ["sc-error", "pyo3", "serde_json"]
+allowed_dev_dependencies = ["pyo3"]
+forbidden_edges = []
+
+[references]
+scope = "outside_owner_crate"
+forbidden = ["ATM_HOME", "agent_team_mail", "atm_core"]
+
+[testing]
+allowed_test_double_paths = []
+forbidden_test_bypasses = []
+
+[status]
+state = "concrete_landed"
