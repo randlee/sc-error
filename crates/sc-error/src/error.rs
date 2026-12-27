@@ -297,6 +297,12 @@ impl Error {
         self.code
     }
 
+    /// Returns whether this error has the given code.
+    #[must_use]
+    pub fn is(&self, code: Code) -> bool {
+        self.code() == code
+    }
+
     /// Returns the effective class: the override, else the row's class.
     #[must_use]
     pub fn class(&self) -> Class {
@@ -304,6 +310,12 @@ impl Error {
             .as_deref()
             .and_then(|context| context.class)
             .unwrap_or(self.code.class())
+    }
+
+    /// Returns whether this error's effective class matches the given class.
+    #[must_use]
+    pub fn class_is(&self, class: Class) -> bool {
+        self.class() == class
     }
 
     /// Returns the row severity.
