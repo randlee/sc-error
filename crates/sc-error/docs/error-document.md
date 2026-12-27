@@ -52,7 +52,7 @@ I/O cause. There is no path-free `From<std::io::Error>` conversion.
 Standard codes are ERR_INTERNAL, ERR_ARGUMENT, ERR_IO and ERR_USAGE. Their
 catalog hints are neutral; an adapter may append an occurrence hint naming
 its own flag or route. A caller can override message text without changing
-the code. The standard catalog lives in `docs/errors/sc-error.errors.json`.
+the code. Their catalog is `sc_error::standard::CATALOG`.
 
 The `conformance` feature supplies `full_failure` for adapter tests. Conformance compares the entire document byte-for-byte with the reference.
 Consumer tests may check exact reference fragments under their expected keys. Normalize only known environmental text before comparing surfaces;
