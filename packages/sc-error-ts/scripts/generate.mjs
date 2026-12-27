@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { compileFromFile } from "json-schema-to-typescript";
 import { Ajv2020 } from "ajv/dist/2020.js";
@@ -12,6 +12,7 @@ const validator = standaloneCode(ajv, ajv.compile(schema));
 if (/\bimport\s|\brequire\s*\(/.test(validator)) {
   throw new Error("The standalone validator must contain no runtime imports");
 }
+mkdirSync(new URL("../schema/", import.meta.url), { recursive: true });
 const outputs = [
   ["schema/error-1.json", schemaText],
   ["src/generated.ts", await compileFromFile(fileURLToPath(canonical), { bannerComment: "" })],

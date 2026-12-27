@@ -1,6 +1,5 @@
 #![doc = include_str!("../README.md")]
 use pyo3::prelude::*;
-use sc_error::Field;
 
 /// Frozen Python value: assignment raises `AttributeError`. [REQ-SEP-0002]
 #[pyclass(frozen, name = "ScError", module = "sc_error")]
@@ -16,7 +15,6 @@ pub struct ScError {
     pub message: String,
     #[pyo3(get)]
     pub hints: Vec<String>,
-    details_json: String,
     json: String,
 }
 
@@ -26,7 +24,8 @@ impl ScError {
     #[getter]
     fn details<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         py.import("json")?
-            .call_method1("loads", (self.details_json.as_str(),))
+            .call_method1("loads", (self.json.as_str(),))?
+            .get_item("details")
     }
     /// Equals `sc_error::Error::to_json` of the source error.
     fn to_json(&self) -> String {
@@ -40,19 +39,12 @@ impl ScError {
 impl From<&sc_error::Error> for ScError {
     fn from(error: &sc_error::Error) -> Self {
         let f = error.fields();
-        let details = Field::Object(
-            f.details
-                .into_iter()
-                .map(|(key, field)| (key.into(), field))
-                .collect(),
-        );
         Self {
             code: f.code.wire().to_owned(),
             class: f.class.name().to_owned(),
             severity: f.severity.as_str().to_owned(),
             message: f.message.into_owned(),
             hints: f.hints,
-            details_json: details.to_json(),
             json: error.to_json(),
         }
     }
@@ -71,7 +63,6 @@ fn parse(text: &str) -> Option<ScError> {
         severity: string("severity")?,
         message: string("message")?,
         hints: serde_json::from_str(fields.get("hints")?.get()).ok()?,
-        details_json: fields.get("details")?.get().to_owned(),
         json: text.to_owned(),
     })
 }

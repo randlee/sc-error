@@ -11,9 +11,11 @@
   ],
   "scripts": {
     "gen": "node scripts/generate.mjs",
-    "check:gen": "node scripts/generate.mjs --check",
+    "check:gen": "npm run sync:schema && node scripts/generate.mjs --check",
     "build": "tsc -p .",
-    "test": "npm run check:gen && npm run build && node --test dist/test/guard.test.js"
+    "test": "npm run check:gen && npm run build && node --test dist/test/guard.test.js",
+    "sync:schema": "node scripts/sync-schema.mjs",
+    "prepack": "npm run sync:schema"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

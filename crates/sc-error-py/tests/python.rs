@@ -66,6 +66,9 @@ e = m.from_json(text)
 assert type(e.code) is str and e.code == "A.B_2"
 assert e.details == doc["details"]
 assert e.to_json() == text
+for number in (-2**63, 0, 2**64 - 1):
+    doc["cause"][0]["os_error"] = number
+    assert m.from_json(json.dumps(doc)).code == doc["code"]
 "#);
 }
 
@@ -92,6 +95,7 @@ for change in (dict(schema="sc-error/2"), dict(code="A..B"), dict(code="a"),
                dict(code="1ABC"), dict(severity="fatal"), dict(message=1),
                {"class":False}, dict(details=[]), dict(hints=[42]), dict(cause={}),
                dict(cause=[None]), dict(cause=[{"message":"io", "kind":1}]), dict(cause=[{"message":"bad","os_error":"x"}]),
+               dict(cause=[{"message":"bad","os_error":1.5}]),
                dict(cause=[dict(doc, severity="fatal")])):
     refused(json.dumps(doc | change))
 "#);
