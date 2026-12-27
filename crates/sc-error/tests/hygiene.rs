@@ -72,3 +72,25 @@ fn a_deprecated_group_still_works() {
     let error = sc_error::Error::usage("x");
     assert_eq!(old::Old::of(&error), Some(old::Old::Usage));
 }
+
+#[allow(non_upper_case_globals, reason = "a class may have any name")]
+mod alike {
+    sc_error::error_codes! {
+        classes { status, status_ }
+        pub enum Alike;
+        A(status: i32, status_: i32, status__: i32) => status, Error, "{status} {status_} {status__}", "";
+        SLOT(slot: i32, slot_: i32) => status_, Error, "{slot} {slot_}", "";
+    }
+}
+
+#[test]
+fn a_renamed_variable_never_takes_the_name_of_another_parameter() {
+    let error = alike::a(1, 2, 3);
+    assert_eq!(error.to_string(), "1 2 3");
+    let read = alike::Alike::of(&error).map(|value| value.to_string());
+    assert_eq!(read.as_deref(), Some("1 2 3"));
+    let error = alike::slot(4, 5);
+    assert_eq!(error.to_string(), "4 5");
+    let read = alike::Alike::of(&error).map(|value| value.to_string());
+    assert_eq!(read.as_deref(), Some("4 5"));
+}

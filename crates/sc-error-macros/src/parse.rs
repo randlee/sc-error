@@ -350,9 +350,10 @@ fn row(
 ) -> Result<Row, Fault> {
     let name = code_name(reader, classes, earlier)?;
     let params = match reader.group(Delimiter::Parenthesis) {
-        Some(mut params) => params.list(|r| param(r, &name, classes))?,
+        Some(mut params) => params.list(param)?,
         None => Vec::new(),
     };
+    let params = with_locals(params, &name, classes);
     let (wire, shares) = code_text(reader, &name, earlier)?;
     if reader.word("as") {
         return reader
@@ -425,11 +426,31 @@ fn shown(params: &[Param], message: &[Piece], hint: &[Piece]) -> Result<(), Faul
     Ok(())
 }
 
-fn param(
-    reader: &mut Reader,
+/// Renames each variable that cannot have the name of its parameter: a class is a constant,
+/// and the name of the code would hide the constructor. A new name is free in the whole row.
+fn with_locals(
+    mut params: Vec<Param>,
     code: &Ident,
     classes: &[(Ident, Option<Literal>)],
-) -> Result<Param, Fault> {
+) -> Vec<Param> {
+    let mut taken: Vec<String> = classes.iter().map(|(class, _)| plain(class)).collect();
+    taken.push(code.to_string().to_ascii_lowercase());
+    let reserved = taken.len();
+    taken.extend(params.iter().map(|param| plain(&param.name)));
+    for param in &mut params {
+        let mut local = plain(&param.name);
+        if taken[..reserved].contains(&local) {
+            while taken.contains(&local) {
+                local.push('_');
+            }
+            param.local = Ident::new(&local, param.name.span());
+            taken.push(local);
+        }
+    }
+    params
+}
+
+fn param(reader: &mut Reader) -> Result<Param, Fault> {
     let detail = reader.eat('#');
     if detail
         && !reader
@@ -457,19 +478,9 @@ fn param(
         return Err((name.span(), message));
     }
     let description = reader.eat('=').then(|| reader.literal("a description"));
-    // A variable cannot have the name of a constant (a class), and would hide the constructor.
-    let local = if classes
-        .iter()
-        .any(|(class, _)| plain(class) == plain(&name))
-        || code.to_string().to_ascii_lowercase() == plain(&name)
-    {
-        Ident::new(&format!("{}_", plain(&name)), name.span())
-    } else {
-        name.clone()
-    };
     Ok(Param {
+        local: name.clone(),
         name,
-        local,
         scalar,
         label,
         description: description.transpose()?,

@@ -51,7 +51,13 @@ assert!(error.to_json().contains(r#""details":{"port":70000}"#));
 A typed value must be in the message or the hint, so that a forgotten one does not
 compile. If only programs need it, write `#[detail]` before it, as in
 `DEVICE_REFUSED(#[detail] status: i32)`. It is then in the details and in the enum, and
-the text does not change.
+the text does not change. The value is always written, also when it is zero or an empty text.
+
+Three things have a similar name:
+
+* `#[detail]` marks one parameter of a row. Its value goes to `details` and not into the text.
+* `details { key: "value" }` at the end of a row adds fixed text to every error of that row.
+* The `Detail` trait is for your own type, attached to one error with `with_detail`.
 
 **Alternative.** One code with varied text. There is less to declare, but a
 caller can tell the cases apart only by reading the message.

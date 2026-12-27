@@ -38,6 +38,7 @@ Detail values include null, signed/unsigned integers, booleans, finite JSON
 numbers, Unicode text, lists and objects. Object keys can be static or owned.
 `Finite::new` rejects NaN and infinity before an attached float enters a document.
 A repeated detail key replaces the value at its first insertion position.
+The keys inside an attached `Field::Object` are written as given, so they must be different.
 Attaching a typed detail also retains its typed Rust read through `detail`.
 
 Standard detail keys used by the libraries are `argument` (name, expected,

@@ -89,6 +89,7 @@ assert_eq!(action(&Error::internal("unexpected state")), "pass on");
   reporting errors, real-time code, versions, secrets, other languages, and moving
   from an error enum.
 * [The JSON document](docs/error-document.md) and its [schema](schema/error-1.json).
+* The [schema](schema/catalog-1.json) of the error catalog that documentation tools read.
 
 ## Size and allocation
 
