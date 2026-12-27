@@ -1,6 +1,6 @@
-use serde::Deserialize;
 use sc_error::{Error, Ulid, error_codes};
 use sc_error_http::ErrorDocument;
+use serde::Deserialize;
 
 mod codes {
     use super::error_codes;
@@ -211,8 +211,8 @@ fn map_access_consumers_keep_validation_and_duplicate_field_checks() {
             struct Visitor;
             impl<'de> serde::de::Visitor<'de> for Visitor {
                 type Value = MapDocument;
-                fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-                    f.write_str("a document map")
+                fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                    formatter.write_str("a document map")
                 }
                 fn visit_map<A: serde::de::MapAccess<'de>>(
                     self,
@@ -238,9 +238,9 @@ fn map_access_consumers_keep_validation_and_duplicate_field_checks() {
             .0,
         expected
     );
-    let duplicate = text.replacen("{", "{\"schema\":\"sc-error/1\",", 1);
+    let duplicate = text.replacen('{', "{\"schema\":\"sc-error/1\",", 1);
     assert!(serde_json::from_str::<MapDocument>(&duplicate).is_err());
-    assert!(serde_json::from_str::<ErrorDocument>(&duplicate).is_err());
+    serde_json::from_str::<ErrorDocument>(&duplicate).unwrap_err();
     let mut wrong: serde_json::Value = serde_json::from_str(&text).unwrap();
     wrong["severity"] = "fatal".into();
     assert!(serde_json::from_value::<MapDocument>(wrong).is_err());
