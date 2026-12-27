@@ -1,0 +1,33 @@
+schema_version = 1
+publication_continuity = {  }
+
+[project]
+name = "sc-error"
+archive_prefix = "sc-error"
+description = "One shared error value for Rust libraries and their adapters"
+homepage = "https://github.com/randlee/sc-error"
+license = "MIT"
+workspace_toml = "Cargo.toml"
+rust_toolchain = "1.101.0"
+
+
+[[release_targets]]
+target = "x86_64-unknown-linux-gnu"
+os = "ubuntu-latest"
+archive = "tar.gz"
+
+[[crates]]
+artifact = "sc-error-macros"
+package = "sc-error-macros"
+cargo_toml = "crates/sc-error-macros/Cargo.toml"
+publish = true
+publish_order = 1
+wait_after_publish_seconds = 30
+verify_registry_visibility = true
+[[crates]]
+artifact = "sc-error"
+package = "sc-error"
+cargo_toml = "crates/sc-error/Cargo.toml"
+publish = true
+publish_order = 2
+wait_after_publish_seconds = 0

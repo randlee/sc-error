@@ -1,0 +1,57 @@
+[workspace]
+members = ["crates/sc-error", "crates/sc-error-macros"]
+resolver = "2"
+
+[workspace.package]
+version = "0.2.1"
+authors = ["Randlee"]
+edition = "2024"
+license = "MIT"
+# The oldest Rust that users of these crates build with. rust-toolchain.toml
+# pins the newer one used for development; CI checks both.
+rust-version = "1.94.1"
+repository = "https://github.com/randlee/sc-error"
+homepage = "https://docs.rs/sc-error"
+
+[workspace.dependencies]
+sc-error-macros = { path = "crates/sc-error-macros", version = "0.2.1" }
+
+[workspace.lints.rust]
+ambiguous_negative_literals = "warn"
+missing_debug_implementations = "warn"
+redundant_imports = "warn"
+redundant_lifetimes = "warn"
+trivial_numeric_casts = "warn"
+unsafe_code = "forbid"
+unsafe_op_in_unsafe_fn = "warn"
+unused_lifetimes = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+cargo = { level = "warn", priority = -1 }
+allow_attributes_without_reason = "warn"
+as_pointer_underscore = "warn"
+assertions_on_result_states = "warn"
+# Style lints new in 1.101; the second would change public types.
+assert_is_empty = "allow"
+try_from_instead_of_from_str = "allow"
+clone_on_ref_ptr = "warn"
+deref_by_slicing = "warn"
+disallowed_script_idents = "warn"
+empty_drop = "warn"
+empty_enum_variants_with_brackets = "warn"
+empty_structs_with_brackets = "warn"
+fn_to_numeric_cast_any = "warn"
+if_then_some_else_none = "warn"
+literal_string_with_formatting_args = "allow"
+map_err_ignore = "warn"
+redundant_type_annotations = "warn"
+renamed_function_params = "warn"
+semicolon_outside_block = "warn"
+implicit_clone = "warn"
+unnecessary_safety_comment = "warn"
+unnecessary_safety_doc = "warn"
+unneeded_field_pattern = "warn"
+undocumented_unsafe_blocks = "warn"
+unused_result_ok = "warn"
