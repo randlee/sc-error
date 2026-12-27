@@ -100,8 +100,8 @@ assert_eq!(action(&Error::internal("unexpected state")), "pass on");
   error allocate nothing.
 * A generated enum is smaller than an `Error`: one with an `i32` and a `usize` is
   16 bytes. Return the enum on a hot path and convert it where the error leaves it.
-* Each `with_` method, `message()`, `fields()`, `to_json()` and `{:?}` on an `Error`
-  allocates. Calling one is an explicit choice to allocate.
+* Each `with_` method, `fields()`, `to_json()` and `{:?}` on an `Error` allocates, and
+  `message()` does when the row has placeholders. Calling one is an explicit choice to allocate.
 
 ## Compatibility
 

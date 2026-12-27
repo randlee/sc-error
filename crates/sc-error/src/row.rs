@@ -82,7 +82,7 @@ impl fmt::Display for Severity {
     }
 }
 
-/// Data of a declared code; built by `error_codes!` only.
+/// Data of a declared code; built by `error_codes!`, and by hand only for the conformance probe.
 #[derive(Debug)]
 pub struct CodeRow {
     /// Stable wire spelling, for example `GRAPH_CYCLE`.
