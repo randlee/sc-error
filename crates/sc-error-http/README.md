@@ -1,8 +1,9 @@
 # sc-error-http
 
 HTTP status mapping and sc-error/1 response bodies, with an optional axum adapter.
-The crate has its own workspace and no sc-runtime dependency. It is released at
-0.2.1 alongside sc-error, with a dependency floor of sc-error 0.2.0 (D60, D63).
+The crate belongs to the sc-error workspace and has no sc-runtime dependency.
+It inherits the workspace release version (0.2.1) and core sc-error dependency
+(D64, D65).
 
 ```rust
 use sc_error::{Error, standard};
