@@ -16,7 +16,7 @@ categories = ["web-programming", "rust-patterns"]
 sc-error.workspace = true
 serde = { version = "1", features = ["derive"] }
 # preserve_order: details/cause keys keep wire order; float_roundtrip: exact f64 parse.
-serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip", "raw_value"] }
 axum = { version = "0.8", optional = true, default-features = false }
 http = "1"
 

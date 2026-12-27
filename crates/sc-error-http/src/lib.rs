@@ -4,7 +4,9 @@
 use sc_error::{Class, Error, standard};
 
 mod document;
+mod validation;
 pub use document::ErrorDocument;
+pub use validation::validate_document;
 
 /// A caller-supplied class -> HTTP status table.
 pub type StatusTable = [(Class, u16)];

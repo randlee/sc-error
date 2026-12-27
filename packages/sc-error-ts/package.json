@@ -10,8 +10,8 @@
     "schema"
   ],
   "scripts": {
-    "gen": "json2ts -i schema/error-1.json -o src/generated.ts --bannerComment \"\"",
-    "check:gen": "npm run gen && git diff --exit-code src/generated.ts",
+    "gen": "node scripts/generate.mjs",
+    "check:gen": "node scripts/generate.mjs --check",
     "build": "tsc -p .",
     "test": "npm run check:gen && npm run build && node --test dist/test/guard.test.js"
   },

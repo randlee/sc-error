@@ -17,7 +17,7 @@ roots = ["register"]
 
 [dependencies]
 allowed_dependents = []
-allowed_dependencies = ["sc-error", "pyo3", "serde_json"]
+allowed_dependencies = ["sc-error-http", "sc-error", "pyo3", "serde_json"]
 allowed_dev_dependencies = ["pyo3"]
 forbidden_edges = []
 

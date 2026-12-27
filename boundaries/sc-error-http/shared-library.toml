@@ -4,7 +4,7 @@ owner_crate_path = "sc_error_http"
 name = "ScErrorHttpSharedLibrary"
 
 [public]
-facade = "ErrorDocument,StatusTable,DEFAULT_STATUS,status_for_class,status,response,HttpError"
+facade = "validate_document,ErrorDocument,StatusTable,DEFAULT_STATUS,status_for_class,status,response,HttpError"
 
 [implementation]
 type = "shared_library"
@@ -16,7 +16,7 @@ constructor = "none"
 roots = ["response"]
 
 [dependencies]
-allowed_dependents = []
+allowed_dependents = ["sc-error-py"]
 # Workspace edges only; third-party features are checked by the Cargo graph tests.
 allowed_dependencies = ["sc-error"]
 allowed_dev_dependencies = []

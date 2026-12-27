@@ -1,0 +1,1071 @@
+[
+  {
+    "name": "minimal",
+    "valid": true,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": []
+    }
+  },
+  {
+    "name": "nested cause",
+    "valid": true,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": [
+        {
+          "message": "io",
+          "kind": "NotFound",
+          "os_error": 2
+        },
+        {
+          "schema": "sc-error/1",
+          "code": "STO.CONFLICT",
+          "class": "CONFLICT",
+          "severity": "error",
+          "message": "m",
+          "details": {
+            "k": [
+              1,
+              null,
+              {
+                "a": true
+              }
+            ]
+          },
+          "hints": [
+            "h"
+          ],
+          "cause": []
+        }
+      ]
+    }
+  },
+  {
+    "name": "null OS error",
+    "valid": true,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": [
+        {
+          "message": "x",
+          "os_error": null
+        }
+      ]
+    }
+  },
+  {
+    "name": "foreign message only",
+    "valid": true,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": [
+        {
+          "message": "x"
+        }
+      ]
+    }
+  },
+  {
+    "name": "extra key",
+    "valid": true,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": [],
+      "extra": 1
+    }
+  },
+  {
+    "name": "empty class allowed",
+    "valid": true,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": []
+    }
+  },
+  {
+    "name": "integral decimal",
+    "valid": true,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": [
+        {
+          "message": "x",
+          "os_error": 1.0
+        }
+      ]
+    }
+  },
+  {
+    "name": "foreign future fields",
+    "valid": true,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": [
+        {
+          "message": "x",
+          "code": "unknown extension"
+        }
+      ]
+    }
+  },
+  {
+    "name": "missing schema",
+    "valid": false,
+    "value": {
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": []
+    }
+  },
+  {
+    "name": "missing code",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": []
+    }
+  },
+  {
+    "name": "missing class",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": []
+    }
+  },
+  {
+    "name": "missing severity",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": []
+    }
+  },
+  {
+    "name": "missing message",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": []
+    }
+  },
+  {
+    "name": "missing details",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "hints": [
+        "h"
+      ],
+      "cause": []
+    }
+  },
+  {
+    "name": "missing hints",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "cause": []
+    }
+  },
+  {
+    "name": "missing cause",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ]
+    }
+  },
+  {
+    "name": "invalid schema bogus",
+    "valid": false,
+    "value": {
+      "schema": "bogus",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": []
+    }
+  },
+  {
+    "name": "invalid severity fatal",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "fatal",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": []
+    }
+  },
+  {
+    "name": "invalid code bad.code",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "bad.code",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": []
+    }
+  },
+  {
+    "name": "invalid code A..B",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "A..B",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": []
+    }
+  },
+  {
+    "name": "invalid code A.",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "A.",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": []
+    }
+  },
+  {
+    "name": "invalid code 1A",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "1A",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": []
+    }
+  },
+  {
+    "name": "invalid code A.1B",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "A.1B",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": []
+    }
+  },
+  {
+    "name": "invalid code \u00c6",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "\u00c6",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": []
+    }
+  },
+  {
+    "name": "invalid class 1",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": 1,
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": []
+    }
+  },
+  {
+    "name": "invalid message None",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": null,
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": []
+    }
+  },
+  {
+    "name": "invalid details []",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": [],
+      "hints": [
+        "h"
+      ],
+      "cause": []
+    }
+  },
+  {
+    "name": "invalid details None",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": null,
+      "hints": [
+        "h"
+      ],
+      "cause": []
+    }
+  },
+  {
+    "name": "invalid hints [1]",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        1
+      ],
+      "cause": []
+    }
+  },
+  {
+    "name": "invalid cause {}",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": {}
+    }
+  },
+  {
+    "name": "invalid cause []",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": [
+        []
+      ]
+    }
+  },
+  {
+    "name": "invalid cause None",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": [
+        null
+      ]
+    }
+  },
+  {
+    "name": "invalid cause {'kind': 'x'}",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": [
+        {
+          "kind": "x"
+        }
+      ]
+    }
+  },
+  {
+    "name": "invalid cause {'message': None}",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": [
+        {
+          "message": null
+        }
+      ]
+    }
+  },
+  {
+    "name": "invalid cause {'message': 'x', 'kind': 1}",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": [
+        {
+          "message": "x",
+          "kind": 1
+        }
+      ]
+    }
+  },
+  {
+    "name": "invalid cause {'message': 'x', 'os_error': 1.5}",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": [
+        {
+          "message": "x",
+          "os_error": 1.5
+        }
+      ]
+    }
+  },
+  {
+    "name": "invalid cause {'message': 'x', 'os_error': '1'}",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": [
+        {
+          "message": "x",
+          "os_error": "1"
+        }
+      ]
+    }
+  },
+  {
+    "name": "invalid cause {'message': 'x', 'schema': None}",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": [
+        {
+          "message": "x",
+          "schema": null
+        }
+      ]
+    }
+  },
+  {
+    "name": "invalid cause {'message': 'x', 'schema': 'sc-error/1'}",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": [
+        {
+          "message": "x",
+          "schema": "sc-error/1"
+        }
+      ]
+    }
+  },
+  {
+    "name": "invalid cause {'schema': 'sc-error/1', 'code': 'STO.CONFLICT', 'class': 'CONFLICT', 'severity': 'fatal', 'message': 'm', 'details': {'k': [1, None, {'a': True}]}, 'hints': ['h'], 'cause': []}",
+    "valid": false,
+    "value": {
+      "schema": "sc-error/1",
+      "code": "STO.CONFLICT",
+      "class": "CONFLICT",
+      "severity": "error",
+      "message": "m",
+      "details": {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      "hints": [
+        "h"
+      ],
+      "cause": [
+        {
+          "schema": "sc-error/1",
+          "code": "STO.CONFLICT",
+          "class": "CONFLICT",
+          "severity": "fatal",
+          "message": "m",
+          "details": {
+            "k": [
+              1,
+              null,
+              {
+                "a": true
+              }
+            ]
+          },
+          "hints": [
+            "h"
+          ],
+          "cause": []
+        }
+      ]
+    }
+  },
+  {
+    "name": "array",
+    "valid": false,
+    "value": []
+  },
+  {
+    "name": "positional document",
+    "valid": false,
+    "value": [
+      "sc-error/1",
+      "STO.CONFLICT",
+      "CONFLICT",
+      "error",
+      "m",
+      {
+        "k": [
+          1,
+          null,
+          {
+            "a": true
+          }
+        ]
+      },
+      [
+        "h"
+      ],
+      []
+    ]
+  },
+  {
+    "name": "null",
+    "valid": false,
+    "value": null
+  },
+  {
+    "name": "string",
+    "valid": false,
+    "value": "sc-error/1"
+  }
+]

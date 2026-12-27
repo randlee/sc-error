@@ -96,3 +96,30 @@ for change in (dict(schema="sc-error/2"), dict(code="A..B"), dict(code="a"),
     refused(json.dumps(doc | change))
 "#);
 }
+
+// D76: Python consumes HTTP's validator rather than maintaining another rule set.
+#[test]
+fn shared_document_contract_corpus() {
+    let cases: serde_json::Value = serde_json::from_str(include_str!(
+        "../../sc-error-http/tests/validation_cases.json"
+    ))
+    .unwrap();
+    for case in cases.as_array().unwrap() {
+        let text = case["value"].to_string();
+        let parsed = sc_error_py::from_json(&text);
+        if case["valid"].as_bool().unwrap() {
+            Python::attach(|py| {
+                let value = Py::new(py, parsed).unwrap();
+                let json: String = value
+                    .bind(py)
+                    .call_method0("to_json")
+                    .unwrap()
+                    .extract()
+                    .unwrap();
+                assert_eq!(json, text, "{}", case["name"]);
+            });
+        } else {
+            assert_eq!(parsed.code, ERR_ARGUMENT.wire(), "{}", case["name"]);
+        }
+    }
+}

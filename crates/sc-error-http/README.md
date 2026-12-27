@@ -34,3 +34,9 @@ absent from the default dependency graph.
 The governing records are copied unchanged into `docs/requirements.md`.
 The crate is MIT licensed. Run `cargo test` and `cargo test --features axum`
 from this folder; the repository CI checks both builds.
+
+`ErrorDocument` deserialization validates the sc-error/1 schema identifier,
+code spelling, severity, fields and recursive causes. Positional arrays and
+malformed documents are rejected; unknown fields remain forward compatible.
+`validate_document(text)` exposes the same validation to language adapters.
+It reads raw JSON number literals without changing global number behavior.

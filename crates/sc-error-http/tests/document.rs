@@ -1,3 +1,4 @@
+use serde::Deserialize;
 use sc_error::{Error, Ulid, error_codes};
 use sc_error_http::ErrorDocument;
 
@@ -149,4 +150,98 @@ fn serde_round_trip_keeps_the_document_and_ignores_unknown_keys() {
     fields.insert("future_field".into(), true.into());
     let decoded: ErrorDocument = serde_json::from_value(value).unwrap();
     assert_eq!(decoded, doc.clone());
+}
+
+// D76: one Rust validator is also the Deserialize gate used by Envelope.
+#[test]
+fn malformed_documents_and_causes_are_rejected_by_both_entry_points() {
+    let cases: serde_json::Value =
+        serde_json::from_str(include_str!("validation_cases.json")).unwrap();
+    for case in cases.as_array().unwrap() {
+        let value = &case["value"];
+        let expected = case["valid"].as_bool().unwrap();
+        assert_eq!(
+            sc_error_http::validate_document(&value.to_string()).is_ok(),
+            expected,
+            "{}",
+            case["name"]
+        );
+        assert_eq!(
+            serde_json::from_value::<ErrorDocument>(value.clone()).is_ok(),
+            expected,
+            "{}",
+            case["name"]
+        );
+    }
+}
+
+#[test]
+fn foreign_os_errors_are_integral_without_float_rounding() {
+    let base = serde_json::to_value(ErrorDocument::from(&sample())).unwrap();
+    for (number, valid) in [
+        ("9007199254740992.5", false),
+        ("123456789012345678901234567890", true),
+        ("1e3", true),
+        ("1e-3", false),
+        ("100.00e-2", true),
+        ("0.0e-999", true),
+    ] {
+        let mut value = base.clone();
+        value["cause"] = serde_json::json!([{"message":"os","os_error":"RAW_NUMBER"}]);
+        let text = value.to_string().replace("\"RAW_NUMBER\"", number);
+        assert_eq!(
+            sc_error_http::validate_document(&text).is_ok(),
+            valid,
+            "{number}"
+        );
+        assert_eq!(
+            serde_json::from_str::<ErrorDocument>(&text).is_ok(),
+            valid,
+            "{number}"
+        );
+    }
+}
+
+// D76/.40: consumers may put a map-only serde adapter in front of this type.
+#[test]
+fn map_access_consumers_keep_validation_and_duplicate_field_checks() {
+    struct MapDocument(ErrorDocument);
+    impl<'de> serde::Deserialize<'de> for MapDocument {
+        fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+            struct Visitor;
+            impl<'de> serde::de::Visitor<'de> for Visitor {
+                type Value = MapDocument;
+                fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                    f.write_str("a document map")
+                }
+                fn visit_map<A: serde::de::MapAccess<'de>>(
+                    self,
+                    map: A,
+                ) -> Result<Self::Value, A::Error> {
+                    ErrorDocument::deserialize(serde::de::value::MapAccessDeserializer::new(map))
+                        .map(MapDocument)
+                }
+            }
+            deserializer.deserialize_map(Visitor)
+        }
+    }
+    let error = sample();
+    let text = error.to_json();
+    let expected = ErrorDocument::from(&error);
+    assert_eq!(
+        serde_json::from_str::<MapDocument>(&text).unwrap().0,
+        expected
+    );
+    assert_eq!(
+        serde_json::from_value::<MapDocument>(serde_json::from_str(&text).unwrap())
+            .unwrap()
+            .0,
+        expected
+    );
+    let duplicate = text.replacen("{", "{\"schema\":\"sc-error/1\",", 1);
+    assert!(serde_json::from_str::<MapDocument>(&duplicate).is_err());
+    assert!(serde_json::from_str::<ErrorDocument>(&duplicate).is_err());
+    let mut wrong: serde_json::Value = serde_json::from_str(&text).unwrap();
+    wrong["severity"] = "fatal".into();
+    assert!(serde_json::from_value::<MapDocument>(wrong).is_err());
 }

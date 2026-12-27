@@ -1,7 +1,6 @@
 #![doc = include_str!("../README.md")]
 use pyo3::prelude::*;
 use sc_error::Field;
-use serde_json::Value;
 
 /// Frozen Python value: assignment raises `AttributeError`. [REQ-SEP-0002]
 #[pyclass(frozen, name = "ScError", module = "sc_error")]
@@ -59,58 +58,20 @@ impl From<&sc_error::Error> for ScError {
     }
 }
 
-// The sc-error/1 schema permits two kinds of causes: nested documents
-// and foreign errors, distinguished by the presence of the schema key.
-fn valid_cause(cause: &Value) -> bool {
-    if cause.get("schema").is_some() {
-        return valid_document(cause);
-    }
-    cause["message"].is_string()
-        && cause.get("kind").is_none_or(Value::is_string)
-        && cause
-            .get("os_error")
-            .is_none_or(|n| n.is_null() || n.as_f64().is_some_and(|number| number.fract() == 0.0))
-}
-
-fn valid_code(code: &str) -> bool {
-    code.split('.').all(|part| {
-        let mut bytes = part.bytes();
-        bytes.next().is_some_and(|first| first.is_ascii_uppercase())
-            && bytes.all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_')
-    })
-}
-
-fn valid_document(doc: &Value) -> bool {
-    doc["schema"] == "sc-error/1"
-        && doc["code"].as_str().is_some_and(valid_code)
-        && doc["class"].is_string()
-        && matches!(doc["severity"].as_str(), Some("error" | "warning" | "info"))
-        && doc["message"].is_string()
-        && doc["details"].is_object()
-        && doc["hints"]
-            .as_array()
-            .is_some_and(|items| items.iter().all(Value::is_string))
-        && doc["cause"]
-            .as_array()
-            .is_some_and(|items| items.iter().all(valid_cause))
-}
-
 fn parse(text: &str) -> Option<ScError> {
-    let doc: Value = serde_json::from_str(text).ok()?;
-    if !valid_document(&doc) {
+    if sc_error_http::validate_document(text).is_err() {
         return None;
     }
+    let fields: std::collections::BTreeMap<String, &serde_json::value::RawValue> =
+        serde_json::from_str(text).ok()?;
+    let string = |key: &str| serde_json::from_str::<String>(fields.get(key)?.get()).ok();
     Some(ScError {
-        code: doc["code"].as_str()?.to_owned(),
-        class: doc["class"].as_str()?.to_owned(),
-        severity: doc["severity"].as_str()?.to_owned(),
-        message: doc["message"].as_str()?.to_owned(),
-        hints: doc["hints"]
-            .as_array()?
-            .iter()
-            .map(|h| h.as_str().map(str::to_owned))
-            .collect::<Option<_>>()?,
-        details_json: doc["details"].to_string(),
+        code: string("code")?,
+        class: string("class")?,
+        severity: string("severity")?,
+        message: string("message")?,
+        hints: serde_json::from_str(fields.get("hints")?.get()).ok()?,
+        details_json: fields.get("details")?.get().to_owned(),
         json: text.to_owned(),
     })
 }
