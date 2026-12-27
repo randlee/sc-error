@@ -1,10 +1,10 @@
 # `sc-error-http` Requirements
 
-**ID Range:** REQ-SEH-0001 through REQ-SEH-0006
-**Status:** Draft  
-**Created:** 2026-12-27  
-**Last Updated:** 2026-12-27  
-**Owner:** sc-runtime maintainers  
+**ID Range:** REQ-SEH-0001 through REQ-SEH-0007
+**Status:** Draft
+**Created:** 2026-12-27
+**Last Updated:** 2026-12-27
+**Owner:** sc-runtime maintainers
 
 ---
 
@@ -25,14 +25,14 @@ sc-runtime, so its ownership can move to the sc-error repository later.
 
 | Range | Area | Scope |
 |---|---|---|
-| REQ-SEH-0001 through REQ-SEH-0006 | Requirements | - |
+| REQ-SEH-0001 through REQ-SEH-0007 | Requirements | - |
 
 ---
 
-## REQ-SEH-0001: Self-contained crate published as `sc-error-http` 0.2.1
+## REQ-SEH-0001: Self-contained crate published as `sc-error-http` 0.2.2
 
-**Status:** Active  
-**Version:** 1.2.0  
+**Status:** Active
+**Version:** 1.3.0
 
 ### Requirement Statement
 
@@ -41,8 +41,8 @@ nothing in sc-runtime.
 
 **MUST statements:**
 
-- The `crates/sc-error-http/Cargo.toml` manifest MUST declare its `sc-error` dependency as `sc-error.workspace = true`, the randlee/sc-error workspace dependency at version `0.2.1`.
-- The crate MUST be published to crates.io under the name `sc-error-http` at version `0.2.1`.
+- The `crates/sc-error-http/Cargo.toml` manifest MUST declare its `sc-error` dependency as `sc-error.workspace = true`, the randlee/sc-error workspace dependency at version `0.2.2`.
+- The crate MUST be published to crates.io under the name `sc-error-http` at version `0.2.2`.
 
 **MUST NOT statements:**
 
@@ -60,13 +60,15 @@ Amended 2026-12-27 (phase-m, decisions D62 and D60): the extension module takes 
 
 Amended 2026-12-27 (version 1.2.0, decisions D64 and D65): the crate is a member of the randlee/sc-error Cargo workspace and declares `sc-error` through that workspace's `[workspace.dependencies]` entry, `{ path = "crates/sc-error", version = "0.2.1" }`, in lockstep with the workspace; this replaces the `>=0.2.0` requirement for this crate. sc-runtime crates keep their `>=0.2.0` floor on sc-error.
 
+Amended 2026-12-27 (phase-m, architect decision D78): release target 0.2.2.
+
 ### Success Criteria
 
 **Acceptance Criteria:**
 
-- [ ] `cargo metadata` for `crates/sc-error-http` lists `sc-error` with requirement `^0.2.1`, resolved to the `crates/sc-error` path of the workspace.
+- [ ] `cargo metadata` for `crates/sc-error-http` lists `sc-error` with requirement `^0.2.2`, resolved to the `crates/sc-error` path of the workspace.
 - [ ] `cargo metadata` for `crates/sc-error-http` lists no dependency whose package is a member of the sc-runtime workspace.
-- [ ] `cargo package -p sc-error-http` produces `sc-error-http-0.2.1.crate`.
+- [ ] `cargo package -p sc-error-http` produces `sc-error-http-0.2.2.crate`.
 
 ### Related Documents
 
@@ -79,8 +81,8 @@ Amended 2026-12-27 (version 1.2.0, decisions D64 and D65): the crate is a member
 
 ## REQ-SEH-0002: HTTP status from a caller-supplied class-to-status table
 
-**Status:** Active  
-**Version:** 1.0.0  
+**Status:** Active
+**Version:** 1.0.0
 
 ### Requirement Statement
 
@@ -124,8 +126,8 @@ classes without code in this crate.
 
 ## REQ-SEH-0003: Response body is the sc-error/1 document
 
-**Status:** Active  
-**Version:** 1.0.0  
+**Status:** Active
+**Version:** 1.0.0
 
 ### Requirement Statement
 
@@ -157,8 +159,8 @@ reusing `Error::to_json` keeps one serialisation.
 
 ## REQ-SEH-0004: axum `IntoResponse` adapter behind the optional `axum` feature
 
-**Status:** Active  
-**Version:** 1.0.0  
+**Status:** Active
+**Version:** 1.0.0
 
 ### Requirement Statement
 
@@ -195,8 +197,8 @@ adapter optional leaves the crate free of axum for other users.
 
 Added 2026-12-27 (architect answers pyr, phase-m planning, under ANC-003 and ANC-009; reversible, reported to Rand): `sc_error::Error` has no `Deserialize` in sc-error 0.2.0, so a client parses the sc-error/1 document into this crate's `ErrorDocument`.
 
-**Status:** Active  
-**Version:** 1.0.0  
+**Status:** Active
+**Version:** 1.0.0
 
 ### Requirement Statement
 
@@ -240,10 +242,10 @@ sc-error 0.2.0 has no third-party dependencies and so no `Deserialize`; a client
 
 ## REQ-SEH-0006: `sc-error-http` is a self-contained module outside the sc-runtime workspace
 
-**Status:** Active  
-**Version:** 1.3.0  
-**Created:** 2026-12-27  
-**Last Updated:** 2026-12-27  
+**Status:** Active
+**Version:** 1.4.0
+**Created:** 2026-12-27
+**Last Updated:** 2026-12-27
 
 ### Requirement Statement
 
@@ -252,7 +254,7 @@ Added 2026-12-27 (phase-m, architect decision D7; the module record [REQ-SEH-000
 **MUST statements:**
 
 - The `crates/sc-error-http` folder of the randlee/sc-error repository MUST hold the requirement records of `sc-error-http` in its own `crates/sc-error-http/docs/` folder.
-- `sc-error-http` 0.2.1 MUST be published to crates.io before every sc-runtime crate that depends on it is published.
+- `sc-error-http` 0.2.2 MUST be published to crates.io before every sc-runtime crate that depends on it is published.
 - The pull-request CI of the randlee/sc-error repository MUST run the tests of `sc-error-http` with `crates/sc-error-http` as the working directory.
 - The `crates/sc-error-http/Cargo.toml` manifest MUST declare `version.workspace = true`, as a member of the randlee/sc-error repository's Cargo workspace.
 
@@ -265,13 +267,15 @@ Amended 2026-12-27 (phase-m, decisions D62 and D60): the extension module takes 
 
 Amended 2026-12-27 (version 1.3.0, decision D64): `sc-error-http` is a member of the randlee/sc-error repository's Cargo workspace and takes the workspace version, the sc-error version; it declares `sc-error` through the randlee/sc-error workspace dependency, version 0.2.1, in lockstep with the workspace (decision D65). This supersedes the earlier rule that the module is not a member of a repository-root workspace.
 
+Amended 2026-12-27 (phase-m, architect decision D78): release target 0.2.2.
+
 ### Success Criteria
 
 **Acceptance Criteria:**
 
 - [ ] `cargo metadata --no-deps` at the randlee/sc-error repository root lists `sc-error-http` among `workspace_members`, with the same version as `sc-error`.
 - [ ] `crates/sc-error-http/docs/requirements.md` exists and holds every `REQ-SEH` record.
-- [ ] The crates.io publish time of `sc-error-http` 0.2.1 is earlier than that of every sc-runtime crate whose manifest depends on `sc-error-http`.
+- [ ] The crates.io publish time of `sc-error-http` 0.2.2 is earlier than that of every sc-runtime crate whose manifest depends on `sc-error-http`.
 - [ ] A randlee/sc-error workflow that runs on `pull_request` has a job step that runs `cargo test` with `working-directory: crates/sc-error-http`, and that job passes on the pull request that adds it.
 
 ### Related Documents
@@ -286,3 +290,36 @@ Amended 2026-12-27 (version 1.3.0, decision D64): `sc-error-http` is a member of
 - [ANC-011](../plans/phase-m/anchors.json)
 
 ---
+
+## REQ-SEH-0007: Caller-supplied default status for unmapped classes
+
+**Status:** Active
+**Version:** 1.0.0
+**Created:** 2026-12-27
+**Last Updated:** 2026-12-27
+
+### Requirement Statement
+
+Source: architect decision D80 (`docs/plans/phase-m/decisions.md`), from the atm-core review by fenix, requested by owner Rand. It reverses D79 item 2. The crate adds `pub fn status_or(error: &Error, table: &StatusTable, default: u16) -> u16` and `pub fn status_for_class_or(class: &str, table: &StatusTable, default: u16) -> u16`. A class that has an entry in the class-to-status table keeps that entry's status. `status` and `status_for_class` keep 500 for an unmapped class (REQ-SEH-0002).
+
+**MUST statements:**
+
+- `status_or` and `status_for_class_or` MUST return `default` for a class that has no entry in the class-to-status table.
+
+### Rationale
+
+A service whose unmapped classes should not be 500 (atm-core asked for this) can state its fallback without listing every class. The functions without a default stay as they are, so existing callers see no change.
+
+### Success Criteria
+
+**Acceptance Criteria:**
+
+- [ ] A test asserts `status_or` with default 503 returns 503 for an error whose class is absent from the table, and the table's status for a mapped class.
+- [ ] A test asserts `status_for_class_or` with default 503 returns 503 for an absent class name.
+- [ ] A test asserts `status` still returns 500 for an absent class.
+
+### Related Documents
+
+**External References:**
+
+- [D80](../plans/phase-m/decisions.md)
