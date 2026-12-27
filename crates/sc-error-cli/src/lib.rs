@@ -79,6 +79,11 @@ mod tests {
     use super::{DEFAULT_EXIT, ExitTable, exit_code, exit_code_for_class, write_json, write_text};
     use sc_error::{Error, standard};
 
+    sc_error::error_codes! {
+        classes { TEST = "A class used to test caller-supplied CLI exit codes." }
+        TEST_FAILURE => TEST, Error, "test failure", "retry the test";
+    }
+
     // REQ-SEC-0002: defaults, custom mappings and missing-table fallback.
     #[test]
     fn exit_codes_follow_the_caller_table_and_default() {
@@ -99,8 +104,8 @@ mod tests {
             1
         );
 
-        let custom: &ExitTable = &[(standard::IO, 3)];
-        assert_eq!(exit_code(&standard::err_io("file unavailable"), custom), 3);
+        let custom: &ExitTable = &[(TEST, 3)];
+        assert_eq!(exit_code(&test_failure(), custom), 3);
         assert_eq!(exit_code_for_class("INTERNAL", custom), 1);
     }
 
