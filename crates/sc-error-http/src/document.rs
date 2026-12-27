@@ -1,7 +1,7 @@
 use std::error::Error as StdError;
 
 use crate::validation::{self, RawDocument};
-use sc_error::{Error, Field};
+use sc_error::{Cause, Error, Field};
 use serde_json::{Value, value::RawValue};
 
 /// The serde form of an sc-error/1 document. [REQ-SEH-0005]
@@ -77,7 +77,12 @@ impl From<&Error> for ErrorDocument {
                     .collect(),
             )),
             hints: fields.hints,
-            cause: causes(error),
+            cause: fields
+                .cause
+                .into_iter()
+                .enumerate()
+                .map(|(index, link)| cause_value(link, error, index))
+                .collect(),
         }
     }
 }
@@ -129,29 +134,39 @@ fn field_value(field: Field) -> Value {
     }
 }
 
-fn causes(error: &Error) -> Vec<Value> {
-    let mut values = Vec::new();
-    let mut next = error.source();
-    while let Some(source) = next {
-        if let Some(nested) = source.downcast_ref::<Error>() {
-            values.push(ErrorDocument::from(nested).value());
-            break;
-        }
-        values.push(if let Some(io) = source.downcast_ref::<std::io::Error>() {
-            object([
-                ("message", io.to_string().into()),
-                ("kind", format!("{:?}", io.kind()).into()),
-                (
-                    "os_error",
-                    io.raw_os_error().map_or(Value::Null, Value::from),
-                ),
-            ])
-        } else {
-            object([("message", source.to_string().into())])
-        });
-        next = source.source();
+fn cause_value(link: Cause, error: &Error, index: usize) -> Value {
+    let source = || std::iter::successors(error.source(), |&link| link.source()).nth(index);
+    match link {
+        Cause::Other { message } => object([("message", message.into())]),
+        Cause::Io {
+            message,
+            kind,
+            os_error,
+        } => object([
+            ("message", message.into()),
+            ("kind", kind.into()),
+            ("os_error", os_error.into()),
+        ]),
+        Cause::Error {
+            document, message, ..
+        } => serde_json::from_str(&document).unwrap_or_else(|_| {
+            // Deep details can exceed serde_json's recursion limit. Recover the
+            // typed error only in that case, without changing the parser limit.
+            source()
+                .and_then(|link| link.downcast_ref::<Error>())
+                .map_or_else(
+                    || object([("message", message.into())]),
+                    |nested| ErrorDocument::from(nested).value(),
+                )
+        }),
+        // Future core cause kinds retain the source's display text.
+        _ => object([(
+            "message",
+            source()
+                .map_or_else(|| error.to_string(), ToString::to_string)
+                .into(),
+        )]),
     }
-    values
 }
 
 // Reuse core's string escaping; only floats need spelling distinct from

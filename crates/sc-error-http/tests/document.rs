@@ -255,3 +255,39 @@ fn map_access_consumers_keep_validation_and_duplicate_field_checks() {
     wrong["severity"] = "fatal".into();
     assert!(serde_json::from_value::<MapDocument>(wrong).is_err());
 }
+
+// REQ-SEH-0005: conversion must use the source snapshot collected by Error::fields.
+#[test]
+fn foreign_cause_is_rendered_once() {
+    use std::sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    };
+
+    #[derive(Debug)]
+    struct Counted(Arc<AtomicUsize>);
+    impl std::fmt::Display for Counted {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            self.0.fetch_add(1, Ordering::Relaxed);
+            f.write_str("original failure")
+        }
+    }
+    impl std::error::Error for Counted {}
+
+    let calls = Arc::new(AtomicUsize::new(0));
+    let error = sample().with_source(Counted(Arc::clone(&calls)));
+    let doc = ErrorDocument::from(&error);
+    assert_eq!(doc.cause[0]["message"], "original failure");
+    assert_eq!(calls.load(Ordering::Relaxed), 1);
+}
+
+// The canonical document can exceed serde_json's default nesting limit.
+#[test]
+fn deep_details_in_a_nested_error_are_lossless() {
+    let field = (0..130).fold(sc_error::Field::Bool(true), |inner, _| {
+        sc_error::Field::List(vec![inner])
+    });
+    let nested = Error::internal("inner").with_field("deep", field);
+    let outer = Error::internal("outer").with_source(nested);
+    assert_eq!(ErrorDocument::from(&outer).to_json(), outer.to_json());
+}
