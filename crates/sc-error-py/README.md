@@ -1,7 +1,7 @@
 # sc-error-py
 
 Expose a Rust `sc_error::Error` to Python as a frozen `ScError` value. A host
-crate uses this Rust library to register the class and parser on its PyO3
+crate uses this Rust library to register the class and parser on its `PyO3`
 module. The host owns the Python extension and its packaging.
 
 ```rust
@@ -40,7 +40,7 @@ Run `cargo test --locked` here with an embeddable Python 3.11 or newer.
 Set `PYO3_PYTHON` to select the interpreter.
 
 The [requirements](docs/requirements.md) are copied from Phase M. Decision
-D60 places this standalone workspace in sc-error, uses the sc-error release
-version (0.2.1), and runs its tests in the repository's CI workflow.
+Under D64 and D65 this crate inherits the sc-error workspace version and builds
+against the matching sc-error crate in this workspace.
 
 License MIT.

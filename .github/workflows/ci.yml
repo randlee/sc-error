@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 jobs:
-  # REQ-SEP-0004: exercise the standalone crate and its embedded Python tests.
+  # REQ-SEP-0004: exercise the Python workspace member and its embedded Python tests.
   test-python:
     runs-on: ubuntu-latest
     steps:
