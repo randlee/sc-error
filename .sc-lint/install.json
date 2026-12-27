@@ -1,0 +1,187 @@
+{
+  "minimum_version": "0.8.9",
+  "ci": {
+    "enabled": false,
+    "os": [
+      "linux",
+      "macos",
+      "windows"
+    ]
+  },
+  "analyzers": {
+    "boundary": {
+      "enabled": true
+    },
+    "portability": {
+      "enabled": true
+    },
+    "runtime": {
+      "enabled": true
+    }
+  },
+  "line_counts": {
+    "max_production_lines": 1000,
+    "exclusions": {
+      "crates/sc-error/src/standard.rs": "data-only constants: standard error code rows"
+    }
+  },
+  "profiles": {
+    "fmt": [
+      "cargo",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    "clippy-native": [
+      "cargo",
+      "clippy",
+      "--workspace",
+      "--all-targets",
+      "--all-features",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "sc-boundary": [
+      "sc-lint",
+      "lint",
+      "sc-boundary",
+      "--root",
+      ".",
+      "--json"
+    ],
+    "sc-portability": [
+      "sc-lint",
+      "lint",
+      "sc-portability",
+      "--root",
+      ".",
+      "--json"
+    ],
+    "sc-runtime": [
+      "sc-lint",
+      "lint",
+      "sc-runtime",
+      "--root",
+      ".",
+      "--json"
+    ],
+    "function-length": [
+      "sc-lint",
+      "lint",
+      "function-length",
+      "--root",
+      ".",
+      "--json"
+    ],
+    "line-counts": [
+      "sc-lint",
+      "lint",
+      "line-counts",
+      "--root",
+      ".",
+      "--json"
+    ],
+    "version-sync": [
+      "python",
+      "-m",
+      "sc_lint.check_version_sync",
+      "--root",
+      ".",
+      "--json"
+    ],
+    "codespell": [
+      "codespell",
+      "--config",
+      ".codespellrc"
+    ],
+    "cargo-deny": [
+      "cargo",
+      "deny",
+      "check"
+    ],
+    "cargo-shear": [
+      "cargo",
+      "shear"
+    ],
+    "check-xwin": {
+      "command": [
+        "cargo",
+        "check",
+        "--workspace"
+      ],
+      "platform": "windows",
+      "target": "x86_64-pc-windows-msvc",
+      "env": {
+        "PYO3_CROSS_PYTHON_VERSION": "3.11"
+      }
+    },
+    "clippy-xwin": {
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "platform": "windows",
+      "target": "x86_64-pc-windows-msvc",
+      "env": {
+        "PYO3_CROSS_PYTHON_VERSION": "3.11"
+      }
+    }
+  },
+  "lint_profiles": {
+    "full": [
+      "fmt",
+      "clippy-native",
+      "sc-boundary",
+      "sc-portability",
+      "sc-runtime",
+      "function-length",
+      "line-counts",
+      "version-sync",
+      "codespell",
+      "cargo-deny",
+      "cargo-shear",
+      "check-xwin",
+      "clippy-xwin"
+    ],
+    "fast": [
+      "fmt",
+      "sc-boundary",
+      "sc-portability",
+      "sc-runtime"
+    ]
+  },
+  "default_lint_profile": "full",
+  "test": {
+    "workspace": [
+      "cargo",
+      "test",
+      "--workspace",
+      "--all-features"
+    ]
+  },
+  "tools": {
+    "cargo": {
+      "cargo-deny": "0.19.4",
+      "cargo-shear": "1.12.0",
+      "cargo-xwin": "0.23.1"
+    },
+    "rustup_targets": [
+      "x86_64-pc-windows-msvc",
+      "aarch64-pc-windows-msvc"
+    ]
+  },
+  "version_sync": {
+    "python": {
+      "cargo_lock": true,
+      "python_manifests": []
+    }
+  }
+}
