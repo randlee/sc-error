@@ -34,8 +34,7 @@ pub fn exit_code_for_class(class: &str, table: &ExitTable) -> u8 {
 /// Returns an error from `out` if writing any line fails.
 pub fn write_text(out: &mut dyn Write, error: &Error) -> io::Result<()> {
     let fields = error.fields();
-    let hints: Vec<&str> = fields.hints.iter().map(String::as_str).collect();
-    write_text_parts(out, &fields.message, &hints)
+    write_text_parts(out, &fields.message, &fields.hints)
 }
 
 /// Writes message and hints from an sc-error/1 document's fields. [REQ-SEC-0003]
@@ -43,10 +42,14 @@ pub fn write_text(out: &mut dyn Write, error: &Error) -> io::Result<()> {
 /// # Errors
 ///
 /// Returns an error from `out` if writing any line fails.
-pub fn write_text_parts(out: &mut dyn Write, message: &str, hints: &[&str]) -> io::Result<()> {
+pub fn write_text_parts(
+    out: &mut dyn Write,
+    message: &str,
+    hints: impl IntoIterator<Item = impl AsRef<str>>,
+) -> io::Result<()> {
     writeln!(out, "{message}")?;
     for hint in hints {
-        writeln!(out, "{hint}")?;
+        writeln!(out, "{}", hint.as_ref())?;
     }
     Ok(())
 }
@@ -66,11 +69,13 @@ pub fn write_json(out: &mut dyn Write, error: &Error) -> io::Result<()> {
 #[must_use]
 pub fn report(error: &Error, json: bool, table: &ExitTable) -> u8 {
     let mut stderr = io::stderr().lock();
-    if json {
-        let _ = write_json(&mut stderr, error);
+    let written = if json {
+        write_json(&mut stderr, error)
     } else {
-        let _ = write_text(&mut stderr, error);
-    }
+        write_text(&mut stderr, error)
+    };
+    // The process must return its configured exit code even if stderr is closed.
+    let _ = written;
     exit_code(error, table)
 }
 
@@ -91,7 +96,10 @@ pub fn report_exit(error: &Error, json: bool, table: &ExitTable) -> std::process
 
 #[cfg(test)]
 mod tests {
-    use super::{DEFAULT_EXIT, ExitTable, exit_code, exit_code_for_class, write_json, write_text};
+    use super::{
+        DEFAULT_EXIT, ExitTable, exit_code, exit_code_for_class, write_json, write_text,
+        write_text_parts,
+    };
     use sc_error::{Error, standard};
 
     sc_error::error_codes! {
@@ -134,6 +142,18 @@ mod tests {
             output,
             b"argument `size` must be a number; got big\nRetry with 12.\nPass `size` as a number.\n"
         );
+    }
+
+    #[test]
+    fn text_parts_accept_borrowed_and_owned_hint_strings() {
+        let mut borrowed = Vec::new();
+        let mut owned = Vec::new();
+        let borrowed_hints = ["one", "two"];
+        write_text_parts(&mut borrowed, "message", borrowed_hints.as_slice()).unwrap();
+        let owned_hints = [String::from("one"), String::from("two")];
+        write_text_parts(&mut owned, "message", owned_hints.as_slice()).unwrap();
+        assert_eq!(borrowed, b"message\none\ntwo\n");
+        assert_eq!(owned, borrowed);
     }
 
     // REQ-SEC-0003: JSON output is the sc-error/1 document followed by one newline.
