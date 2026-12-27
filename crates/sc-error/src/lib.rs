@@ -52,6 +52,9 @@ pub use fill::fill;
 pub use macros::{Catalog, CatalogEntry, PlaceholderDoc};
 pub use row::{Class, Code, Severity};
 
+/// Canonical JSON Schema for the `sc-error/1` document emitted by [`Error::to_json`].
+pub const ERROR_SCHEMA: &str = include_str!("../schema/error-1.json");
+
 /// Support for the macro expansions; not public API and free to change.
 #[doc(hidden)]
 pub mod __private {
