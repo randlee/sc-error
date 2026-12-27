@@ -1,4 +1,4 @@
-//! HTTP status mapping and sc-error/1 response bodies. [REQ-SEH-0001..0006]
+//! HTTP status mapping and sc-error/1 response bodies. [REQ-SEH-0001..0007]
 #![doc = include_str!("../README.md")]
 
 use sc_error::{Class, Error, standard};
@@ -22,16 +22,30 @@ pub const DEFAULT_STATUS: &StatusTable = &[
 /// Status for a class name; a class missing from `table` gives 500.
 #[must_use]
 pub fn status_for_class(class: &str, table: &StatusTable) -> u16 {
+    status_for_class_or(class, table, 500)
+}
+
+/// Returns the first matching status or `default` for an unmapped class name.
+/// [REQ-SEH-0007]
+#[must_use]
+pub fn status_for_class_or(class: &str, table: &StatusTable, default: u16) -> u16 {
     table
         .iter()
         .find(|(candidate, _)| candidate.name() == class)
-        .map_or(500, |(_, status)| *status)
+        .map_or(default, |(_, status)| *status)
 }
 
 /// Status for an error; a class missing from `table` gives 500.
 #[must_use]
 pub fn status(error: &Error, table: &StatusTable) -> u16 {
     status_for_class(error.class().name(), table)
+}
+
+/// Returns the first matching status or `default` for an unmapped error class.
+/// [REQ-SEH-0007]
+#[must_use]
+pub fn status_or(error: &Error, table: &StatusTable, default: u16) -> u16 {
+    status_for_class_or(error.class().name(), table, default)
 }
 
 /// A rendered error response: status plus the sc-error/1 body.

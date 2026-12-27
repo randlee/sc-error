@@ -2,8 +2,7 @@
 
 HTTP status mapping and sc-error/1 response bodies, with an optional axum adapter.
 The crate belongs to the sc-error workspace and has no sc-runtime dependency.
-It inherits the workspace release version (0.2.1) and core sc-error dependency
-(D64, D65).
+It inherits the workspace release version and core sc-error dependency.
 
 ```rust
 use sc_error::{Error, standard};
@@ -19,7 +18,10 @@ assert_eq!(ErrorDocument::from(&error).to_json(), error.to_json());
 ```
 
 `DEFAULT_STATUS` maps ARGUMENT and USAGE to 400, and IO and INTERNAL to 500.
-Caller tables use the first matching class name; unmatched classes use 500.
+Caller tables use the first matching class name. For unmapped classes,
+`status` and `status_for_class` return 500. To supply a different fallback,
+use `status_or(&error, &table, 503)` or `status_for_class_or(name, &table, 503)`.
+These lookups leave the behavior of `response` and `HttpError` unchanged.
 An invalid HTTP status in a caller table is rendered as 500.
 
 `ErrorDocument` implements serde serialization and deserialization. Its eight
