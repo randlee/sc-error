@@ -15,3 +15,8 @@ test("a cyclic cause is not a JSON document", () => {
   value.cause.push(value);
   assert.equal(isScError(value), false);
 });
+test("unexpected validator errors propagate", () => {
+  const failure = new TypeError("inaccessible property");
+  const value = new Proxy({}, { get() { throw failure; } });
+  assert.throws(() => isScError(value), (error) => error === failure);
+});

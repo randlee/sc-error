@@ -6,16 +6,13 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [
-    "dist",
-    "schema"
+    "dist"
   ],
   "scripts": {
     "gen": "node scripts/generate.mjs",
-    "check:gen": "npm run sync:schema && node scripts/generate.mjs --check",
+    "check:gen": "node scripts/generate.mjs --check",
     "build": "tsc -p .",
-    "test": "npm run check:gen && npm run build && node --test dist/test/guard.test.js",
-    "sync:schema": "node scripts/sync-schema.mjs",
-    "prepack": "npm run sync:schema"
+    "test": "npm run check:gen && npm run build && node --test dist/test/guard.test.js"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

@@ -6,5 +6,10 @@ export type ScError = ScError1ErrorDocument;
 
 /** Validates against the canonical schema's standalone guard. [REQ-SET-0002, D76] */
 export function isScError(value: unknown): value is ScError {
-  try { return validate(value); } catch { return false; }
+  try {
+    return validate(value);
+  } catch (error) {
+    if (error instanceof RangeError) return false;
+    throw error;
+  }
 }
