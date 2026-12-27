@@ -1,6 +1,5 @@
 #![doc = include_str!("../README.md")]
 use pyo3::prelude::*;
-use sc_error::Field;
 use serde_json::Value;
 
 /// Frozen Python value: assignment raises `AttributeError`. [REQ-SEP-0002]
@@ -17,7 +16,6 @@ pub struct ScError {
     pub message: String,
     #[pyo3(get)]
     pub hints: Vec<String>,
-    details_json: String,
     json: String,
 }
 
@@ -26,8 +24,11 @@ impl ScError {
     /// `details` as a Python dict.
     #[getter]
     fn details<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        // Decode the original numbers in Python so large integers never
+        // round-trip through serde_json's floating-point representation.
         py.import("json")?
-            .call_method1("loads", (self.details_json.as_str(),))
+            .call_method1("loads", (self.json.as_str(),))?
+            .get_item("details")
     }
     /// Equals `sc_error::Error::to_json` of the source error.
     fn to_json(&self) -> String {
@@ -41,19 +42,12 @@ impl ScError {
 impl From<&sc_error::Error> for ScError {
     fn from(error: &sc_error::Error) -> Self {
         let f = error.fields();
-        let details = Field::Object(
-            f.details
-                .into_iter()
-                .map(|(key, field)| (key.into(), field))
-                .collect(),
-        );
         Self {
             code: f.code.wire().to_owned(),
             class: f.class.name().to_owned(),
             severity: f.severity.as_str().to_owned(),
             message: f.message.into_owned(),
             hints: f.hints,
-            details_json: details.to_json(),
             json: error.to_json(),
         }
     }
@@ -69,7 +63,7 @@ fn valid_cause(cause: &Value) -> bool {
         && cause.get("kind").is_none_or(Value::is_string)
         && cause
             .get("os_error")
-            .is_none_or(|n| n.is_null() || n.as_f64().is_some_and(|number| number.fract() == 0.0))
+            .is_none_or(|n| n.is_null() || n.is_i64() || n.is_u64())
 }
 
 fn valid_code(code: &str) -> bool {
@@ -110,7 +104,6 @@ fn parse(text: &str) -> Option<ScError> {
             .iter()
             .map(|h| h.as_str().map(str::to_owned))
             .collect::<Option<_>>()?,
-        details_json: doc["details"].to_string(),
         json: text.to_owned(),
     })
 }
