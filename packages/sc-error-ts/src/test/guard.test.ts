@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { isScError, type ScError } from "../index.js";
 
-const schema = JSON.parse(readFileSync(new URL("../../schema/error-1.json", import.meta.url), "utf8"));
+const schema = JSON.parse(readFileSync(new URL("../../../../crates/sc-error/schema/error-1.json", import.meta.url), "utf8"));
 const validate = new Ajv2020({ strict: false }).compile(schema);
 
 const base = (): ScError => ({

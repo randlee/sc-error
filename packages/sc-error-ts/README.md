@@ -14,7 +14,7 @@ function describe(value: unknown): string {
 }
 ```
 
-The type is generated from `schema/error-1.json`. Run `npm ci` and `npm test`
+The type is generated from `crates/sc-error/schema/error-1.json`; generation and packing copy that canonical schema into the package. Run `npm ci` and `npm test`
 to verify the generated type, build the package, and compare the guard with
 the schema validator on the test corpus. Regenerate with `npm run gen` after a
 schema change; do not edit `src/generated.ts` by hand. The package-level
