@@ -17,9 +17,12 @@ workspace = true
 
 [features]
 conformance = []
+serde = ["dep:serde", "dep:serde_json"]
 
 [dependencies]
 sc-error-macros.workspace = true
+serde = { version = "1", optional = true }
+serde_json = { version = "1", optional = true }
 
 [dev-dependencies]
 allocation-counter = "0.8"

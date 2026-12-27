@@ -283,6 +283,7 @@ version = "0.2.2"
 dependencies = [
  "allocation-counter",
  "sc-error-macros",
+ "serde",
  "serde_json",
 ]
 

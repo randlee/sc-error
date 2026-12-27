@@ -7,7 +7,7 @@
 //! read the declared data through [`Error::fields`], [`Class`] and
 //! [`Catalog`].
 //!
-//! The crate has no third-party dependencies and names nothing from any one project.
+//! The default build has no third-party runtime dependencies and names nothing from any one project.
 //! The [`strategies`] page says how to use it well.
 //!
 //! # Examples
@@ -38,6 +38,8 @@ mod fill;
 mod group;
 mod macros;
 mod row;
+#[cfg(feature = "serde")]
+mod serde_impl;
 #[cfg(any(doc, doctest))]
 #[doc = include_str!("../docs/strategies.md")]
 pub mod strategies {}
