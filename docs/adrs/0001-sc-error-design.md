@@ -96,8 +96,8 @@ From then on, sc-compose's ADR-0029 says only how sc-compose uses the crates.
   kept by hand.
 - `sc-error` is the reference for every product that adopts this pattern. It ships the schema, documentation with an
   example of the path from library to CLI, to Python and to HTTP, and a conformance test that other adapters reuse.
-  Known gap: there is no such example yet. The guide describes the C and Python boundaries in words, and for the
-  conformance test the crate supplies `full_failure`, with which an adapter writes its own comparison.
+  Known gap: neither the example nor a reusable test exists yet. The guide covers the C and Python boundaries, and an
+  adapter writes its own comparison against `full_failure`.
 
 ### 6. The catalog
 
