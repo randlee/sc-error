@@ -194,17 +194,21 @@ fn foreign_os_errors_are_integral_without_float_rounding() {
     ] {
         let mut value = base.clone();
         value["cause"] = serde_json::json!([{"message":"os","os_error":"RAW_NUMBER"}]);
-        let text = value.to_string().replace("\"RAW_NUMBER\"", number);
-        assert_eq!(
-            sc_error_http::validate_document(&text).is_ok(),
-            valid,
-            "{number}"
-        );
-        assert_eq!(
-            serde_json::from_str::<ErrorDocument>(&text).is_ok(),
-            valid,
-            "{number}"
-        );
+        let mut outer = base.clone();
+        outer["cause"] = serde_json::json!([value]);
+        for document in [value, outer] {
+            let text = document.to_string().replace("\"RAW_NUMBER\"", number);
+            assert_eq!(
+                sc_error_http::validate_document(&text).is_ok(),
+                valid,
+                "{number}"
+            );
+            assert_eq!(
+                serde_json::from_str::<ErrorDocument>(&text).is_ok(),
+                valid,
+                "{number}"
+            );
+        }
     }
 }
 
