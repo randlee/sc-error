@@ -3,7 +3,7 @@ use pyo3::prelude::*;
 use sc_error::Field;
 use serde_json::Value;
 
-/// Frozen Python value: assignment raises AttributeError. [REQ-SEP-0002]
+/// Frozen Python value: assignment raises `AttributeError`. [REQ-SEP-0002]
 #[pyclass(frozen, name = "ScError", module = "sc_error")]
 #[derive(Clone, Debug)]
 pub struct ScError {
@@ -115,9 +115,10 @@ fn parse(text: &str) -> Option<ScError> {
     })
 }
 
-/// Parses an sc-error/1 document. Bad input returns an ScError of
+/// Parses an sc-error/1 document. Bad input returns an `ScError` of
 /// `sc_error::standard::ERR_ARGUMENT`; it never raises. [REQ-SEP-0003]
 #[pyfunction]
+#[must_use]
 pub fn from_json(text: &str) -> ScError {
     parse(text).unwrap_or_else(|| {
         (&sc_error::Error::argument("text", "an sc-error/1 document", "invalid document")).into()
@@ -125,6 +126,9 @@ pub fn from_json(text: &str) -> ScError {
 }
 
 /// Registers `ScError` and `from_json` on a host crate's module.
+///
+/// # Errors
+/// Returns the Python exception if adding the class or parser fails.
 pub fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<ScError>()?;
     module.add_function(wrap_pyfunction!(from_json, module)?)

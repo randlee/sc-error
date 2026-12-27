@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/sc-error", "crates/sc-error-macros"]
+members = ["crates/sc-error", "crates/sc-error-macros", "crates/sc-error-py"]
 resolver = "2"
 
 [workspace.package]
@@ -14,6 +14,7 @@ repository = "https://github.com/randlee/sc-error"
 homepage = "https://docs.rs/sc-error"
 
 [workspace.dependencies]
+sc-error = { path = "crates/sc-error", version = "0.2.1" }
 sc-error-macros = { path = "crates/sc-error-macros", version = "0.2.1" }
 
 [workspace.lints.rust]
