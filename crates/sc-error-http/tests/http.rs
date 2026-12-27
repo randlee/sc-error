@@ -1,5 +1,7 @@
 use sc_error::{Error, error_codes, standard};
-use sc_error_http::{DEFAULT_STATUS, StatusTable, response, status, status_for_class};
+use sc_error_http::{
+    DEFAULT_STATUS, StatusTable, response, status, status_for_class, status_for_class_or, status_or,
+};
 
 mod codes {
     use super::error_codes;
@@ -39,6 +41,19 @@ fn defaults_and_first_match_are_explicit() {
         ),
         409
     );
+}
+
+// REQ-SEH-0007: caller defaults apply only when there is no matching row.
+#[test]
+fn caller_default_preserves_mapped_statuses() {
+    let unmapped = Error::usage("missing argument");
+    assert_eq!(status_or(&unmapped, TABLE, 503), 503);
+    assert_eq!(status_for_class_or(standard::USAGE.name(), TABLE, 503), 503);
+    assert_eq!(status_or(&codes::clash(), TABLE, 503), 409);
+    assert_eq!(status_for_class_or("NOT_FOUND", TABLE, 503), 404);
+    assert_eq!(status_or(&unmapped, &[], 422), 422);
+    assert_eq!(status(&unmapped, TABLE), 500);
+    assert_eq!(status_for_class(standard::USAGE.name(), TABLE), 500);
 }
 
 // REQ-SEH-0003: invalid caller input cannot prevent rendering the wire body.

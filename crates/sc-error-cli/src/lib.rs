@@ -74,6 +74,21 @@ pub fn report(error: &Error, json: bool, table: &ExitTable) -> u8 {
     exit_code(error, table)
 }
 
+/// Renders the error to stderr exactly like [`report`] and returns a status
+/// that `main` can return directly. [REQ-SEC-0005]
+///
+/// ```
+/// use sc_error::Error;
+/// use sc_error_cli::{DEFAULT_EXIT, report_exit};
+/// use std::process::ExitCode;
+///
+/// let error = Error::usage("missing file");
+/// assert_eq!(report_exit(&error, false, DEFAULT_EXIT), ExitCode::from(2));
+/// ```
+pub fn report_exit(error: &Error, json: bool, table: &ExitTable) -> std::process::ExitCode {
+    std::process::ExitCode::from(report(error, json, table))
+}
+
 #[cfg(test)]
 mod tests {
     use super::{DEFAULT_EXIT, ExitTable, exit_code, exit_code_for_class, write_json, write_text};

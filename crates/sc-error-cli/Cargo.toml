@@ -17,3 +17,8 @@ sc-error.workspace = true
 
 [lints]
 workspace = true
+
+# Run the reporting functions as real CLI entry points with isolated stderr.
+[[test]]
+name = "report"
+harness = false

@@ -17,8 +17,12 @@ assert_eq!(code, 2);
 assert!(output.starts_with(b"argument `size`"));
 ```
 
-Use `report` for failures before an operation is selected. When an operation
-has begun, the application owns its result channel; under `--json`, an
-operation failure belongs in that operation's stdout response envelope.
+For failures before an operation is selected, use `report` to write to stderr
+and get a `u8`. In a `main` returning `std::process::ExitCode`, return
+`report_exit(&error, json, DEFAULT_EXIT)` directly. Both helpers write the
+same text or newline-terminated JSON to stderr.
+
+Once an operation starts, the application owns its result channel. Under
+`--json`, report an operation failure in its stdout response envelope.
 
 The `docs/requirements.md` file contains this module's binding requirements.
