@@ -14,7 +14,7 @@ function describe(value: unknown): string {
 }
 ```
 
-The type and standalone guard are generated from `crates/sc-error/schema/error-1.json`; generation and packing copy the canonical schema into the package. Run `npm ci` and `npm test`
+The type and standalone guard are generated from `crates/sc-error/schema/error-1.json`. Run `npm ci` and `npm test`
 to verify the generated type, build the package, and test the generated standalone guard on the contract corpus. Regenerate with `npm run gen` after a
 schema change; do not edit the generated type or validator by hand. The package-level
 requirements are in `docs/requirements.md`.
