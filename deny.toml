@@ -24,4 +24,5 @@ allow = [
   "Apache-2.0 WITH LLVM-exception",
   "MIT",
   "Unicode-3.0",
+  "Zlib", # foldhash, via hashbrown/indexmap for serde_json preserve_order (D49).
 ]
