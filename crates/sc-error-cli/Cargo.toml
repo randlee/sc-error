@@ -1,24 +1,19 @@
 [package]
 name = "sc-error-cli"
-version = "0.2.1"
-edition = "2024"
-rust-version = "1.94.1"
-license = "MIT"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
 description = "CLI exit codes and stderr rendering for sc-error."
-repository = "https://github.com/randlee/sc-error"
 readme = "README.md"
 keywords = ["cli", "error", "diagnostics"]
 categories = ["command-line-utilities", "development-tools"]
 
-[workspace]
-
 [dependencies]
-sc-error = ">=0.2.0"
+sc-error.workspace = true
 
-[lints.rust]
-unsafe_code = "forbid"
-
-[lints.clippy]
-all = { level = "warn", priority = -1 }
-pedantic = { level = "warn", priority = -1 }
-cargo = { level = "warn", priority = -1 }
+[lints]
+workspace = true

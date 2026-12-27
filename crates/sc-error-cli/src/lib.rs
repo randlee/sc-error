@@ -94,6 +94,10 @@ mod tests {
             exit_code(&standard::err_io("file unavailable"), DEFAULT_EXIT),
             1
         );
+        assert_eq!(
+            exit_code(&Error::internal("unexpected state"), DEFAULT_EXIT),
+            1
+        );
 
         let custom: &ExitTable = &[(standard::IO, 3)];
         assert_eq!(exit_code(&standard::err_io("file unavailable"), custom), 3);
