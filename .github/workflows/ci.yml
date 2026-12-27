@@ -96,8 +96,6 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    env:
-      CARGO_TARGET_DIR: ${{ runner.temp }}/sc-error-http-target
     defaults:
       run:
         working-directory: crates/sc-error-http
