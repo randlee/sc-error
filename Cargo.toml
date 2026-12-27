@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/sc-error", "crates/sc-error-macros", "crates/sc-error-py"]
+members = ["crates/sc-error", "crates/sc-error-macros", "crates/sc-error-cli", "crates/sc-error-py"]
 resolver = "2"
 
 [workspace.package]

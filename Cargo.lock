@@ -129,6 +129,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "sc-error-cli"
+version = "0.2.1"
+dependencies = [
+ "sc-error",
+]
+
+[[package]]
 name = "sc-error-macros"
 version = "0.2.1"
 
