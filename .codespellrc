@@ -1,0 +1,4 @@
+[codespell]
+skip = ./.git,./target,./target194,./Cargo.lock,./plugins,./.sc-lint/venv
+ignore-words = .codespellignore
+quiet-level = 2
