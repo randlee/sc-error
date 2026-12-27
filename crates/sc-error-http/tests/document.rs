@@ -147,7 +147,13 @@ fn serde_round_trip_keeps_the_document_and_ignores_unknown_keys() {
         .into_iter()
         .collect()
     );
-    fields.insert("future_field".into(), true.into());
+    // Resolve the validated fields by name independently of wire order.
+    fields.sort_keys();
+    assert_eq!(
+        serde_json::from_value::<ErrorDocument>(value.clone()).unwrap(),
+        doc
+    );
+    value["future_field"] = true.into();
     let decoded: ErrorDocument = serde_json::from_value(value).unwrap();
     assert_eq!(decoded, doc.clone());
 }
