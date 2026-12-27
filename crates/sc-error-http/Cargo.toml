@@ -1,12 +1,13 @@
 [package]
 name = "sc-error-http"
 version.workspace = true
-edition = "2024"
-rust-version = "1.94.1"
-authors = ["Randlee"]
-license = "MIT"
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
 description = "HTTP status mapping and sc-error/1 response bodies for sc-error."
-repository = "https://github.com/randlee/sc-error"
+repository.workspace = true
+homepage.workspace = true
 readme = "README.md"
 keywords = ["error", "http", "axum"]
 categories = ["web-programming", "rust-patterns"]
