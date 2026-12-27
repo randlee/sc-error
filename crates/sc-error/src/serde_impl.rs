@@ -9,8 +9,8 @@ use serde::{Serialize, Serializer};
 /// ```
 impl Serialize for crate::Error {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let document: serde_json::Value =
-            serde_json::from_str(&self.to_json()).map_err(serde::ser::Error::custom)?;
+        let document = serde_json::value::RawValue::from_string(self.to_json())
+            .map_err(serde::ser::Error::custom)?;
         document.serialize(serializer)
     }
 }
