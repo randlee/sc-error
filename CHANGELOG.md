@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2 (not released)
+
+- New packages: `sc-error-cli`, `sc-error-http`, `sc-error-py`, and `@synaptic-canvas/sc-error` for TypeScript.
+- New: the optional `serde` feature, off by default, implements `Serialize` for `Error`. Use it for JSON, with the error as
+  a field of its own.
+- New: `Error::is` and `Error::class_is` compare the code and the class. `ERROR_SCHEMA` holds the schema of the document.
+
 ## 0.2.1
 
 - The crates now live in https://github.com/randlee/sc-error, with their history.
