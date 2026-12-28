@@ -144,3 +144,52 @@ assert "invalid severity" in failure.message
 assert "invalid severity" in json.loads(failure.to_json())["cause"][0]["message"]
 "#);
 }
+
+// D92: Python uses the same 128-container bound as the HTTP validator/parser.
+#[test]
+fn details_and_causes_share_the_depth_boundary() {
+    run(r#"
+import json
+base = dict(json.loads(source), code="DEPTH.TEST", details={}, cause=[])
+
+def checked(doc, accepted):
+    text = json.dumps(doc)
+    result = m.from_json(text)
+    assert isinstance(result, m.ScError)
+    if accepted:
+        assert result.code == "DEPTH.TEST"
+        assert result.to_json() == text
+        assert result.details == doc["details"]
+    else:
+        assert result.code == ERR_ARGUMENT
+        assert result.class_ == "ARGUMENT"
+        assert result.details["argument"]["name"] == "text"
+        assert "nesting exceeds 128 containers" in result.message
+        assert "nesting exceeds 128 containers" in json.loads(result.to_json())["cause"][0]["message"]
+
+for depth in (128, 129):
+    value = 7
+    for _ in range(depth - 1):
+        value = [value]
+    checked(base | {"details": {"nested": value}}, depth == 128)
+
+for extra_container in (False, True):
+    link = {"message": "leaf"}
+    if extra_container:
+        link["future"] = []
+    for _ in range(63):
+        link = base | {"cause": [link]}
+    checked(base | {"cause": [link]}, not extra_container)
+
+deep = "[" * 100_000 + "7" + "]" * 100_000
+original = json.dumps(base)
+for marker, replacement in (
+    ('"details": {}', '"details": {"nested": ' + deep + '}'),
+    ('"cause": []', '"cause": [{"message": "leaf", "future": ' + deep + '}]'),
+):
+    assert marker in original
+    failure = m.from_json(original.replace(marker, replacement, 1))
+    assert failure.code == ERR_ARGUMENT
+    assert "nesting exceeds 128 containers" in failure.message
+"#);
+}

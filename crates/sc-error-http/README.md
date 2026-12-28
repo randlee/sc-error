@@ -42,3 +42,9 @@ code spelling, severity, fields and recursive causes. Positional arrays and
 malformed documents are rejected; unknown fields remain forward compatible.
 `validate_document(text)` exposes the same validation to language adapters.
 It reads raw JSON number literals without changing global number behavior.
+
+Each `details` or `cause` value may nest at most 128 object/array containers.
+The field's root container counts as one; scalars add no depth. Nested cause
+documents count their own containers within that same bound. Validation and
+deserialization reject deeper input with an argument error before materializing
+JSON values. The Python parser uses the same gate.
