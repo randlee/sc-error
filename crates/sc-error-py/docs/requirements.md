@@ -30,7 +30,7 @@ to the sc-error repository later.
 
 ---
 
-## REQ-SEP-0001: Self-contained crate published as `sc-error-py` 0.2.3
+## REQ-SEP-0001: Self-contained crate published as `sc-error-py` 0.2.4
 
 **Status:** Active
 **Version:** 1.6.0
@@ -46,11 +46,11 @@ Amended 2026-12-27 (phase-m, architect decision D76): the crate also depends on 
 
 **MUST statements:**
 
-- The `crates/sc-error-py/Cargo.toml` manifest MUST declare its `sc-error` dependency as `sc-error.workspace = true`, the randlee/sc-error workspace dependency at version `0.2.3`.
-- The `crates/sc-error-py/Cargo.toml` manifest MUST declare its `sc-error-http` dependency as `sc-error-http.workspace = true`, the randlee/sc-error workspace dependency at version `0.2.3`.
+- The `crates/sc-error-py/Cargo.toml` manifest MUST declare its `sc-error` dependency as `sc-error.workspace = true`, the randlee/sc-error workspace dependency at version `0.2.4`.
+- The `crates/sc-error-py/Cargo.toml` manifest MUST declare its `sc-error-http` dependency as `sc-error-http.workspace = true`, the randlee/sc-error workspace dependency at version `0.2.4`.
 - The `crates/sc-error-py/Cargo.toml` manifest MUST declare a dependency on `pyo3`.
 - The `crates/sc-error-py/Cargo.toml` manifest MUST declare a dependency on `serde_json` with the caret version requirement `1`.
-- The crate MUST be published to crates.io under the name `sc-error-py` at version `0.2.3`.
+- The crate MUST be published to crates.io under the name `sc-error-py` at version `0.2.4`.
 
 **MUST NOT statements:**
 
@@ -73,17 +73,19 @@ Amended 2026-12-27 (phase-m, architect decision D78): release target 0.2.2.
 
 Amended 2026-12-28 (phase-m, decision D95): release target 0.2.3, all sc-error crates pinned to each other at `=0.2.3`.
 
+Amended 2026-12-28 (decision D100): release target 0.2.4, all sc-error crates pinned to each other at `=0.2.4`.
+
 Amended 2026-12-27 (decision D82): the `serde_json` requirement is the caret requirement `1` (`^1`), replacing `>=1`, so an untested serde_json 2 is not admitted.
 
 ### Success Criteria
 
 **Acceptance Criteria:**
 
-- [ ] `cargo metadata` for `crates/sc-error-py` lists `sc-error` with requirement `=0.2.3`, resolved to the `crates/sc-error` path of the workspace, and lists `pyo3`.
-- [ ] `cargo metadata` for `crates/sc-error-py` lists `sc-error-http` with requirement `=0.2.3`, resolved to the randlee/sc-error workspace.
+- [ ] `cargo metadata` for `crates/sc-error-py` lists `sc-error` with requirement `=0.2.4`, resolved to the `crates/sc-error` path of the workspace, and lists `pyo3`.
+- [ ] `cargo metadata` for `crates/sc-error-py` lists `sc-error-http` with requirement `=0.2.4`, resolved to the randlee/sc-error workspace.
 - [ ] `cargo metadata` for `crates/sc-error-py` lists `serde_json` with requirement `^1`.
 - [ ] `cargo metadata` for `crates/sc-error-py` lists no dependency whose package is a member of the sc-runtime workspace.
-- [ ] `cargo package -p sc-error-py` produces `sc-error-py-0.2.3.crate`.
+- [ ] `cargo package -p sc-error-py` produces `sc-error-py-0.2.4.crate`.
 
 ### Related Documents
 
@@ -183,7 +185,7 @@ Added 2026-12-27 (phase-m, architect decision D7; the module record [REQ-SEP-000
 **MUST statements:**
 
 - The `crates/sc-error-py` folder of the randlee/sc-error repository MUST hold the requirement records of `sc-error-py` in its own `crates/sc-error-py/docs/` folder.
-- `sc-error-py` 0.2.3 MUST be published to crates.io before every sc-runtime crate that depends on it is published.
+- `sc-error-py` 0.2.4 MUST be published to crates.io before every sc-runtime crate that depends on it is published.
 - The pull-request CI of the randlee/sc-error repository MUST run the tests of `sc-error-py` with `crates/sc-error-py` as the working directory.
 - The `crates/sc-error-py/Cargo.toml` manifest MUST declare `version.workspace = true`, as a member of the randlee/sc-error repository's Cargo workspace.
 
@@ -200,13 +202,15 @@ Amended 2026-12-27 (phase-m, architect decision D78): release target 0.2.2.
 
 Amended 2026-12-28 (phase-m, decision D95): release target 0.2.3, all sc-error crates pinned to each other at `=0.2.3`.
 
+Amended 2026-12-28 (decision D100): release target 0.2.4, all sc-error crates pinned to each other at `=0.2.4`.
+
 ### Success Criteria
 
 **Acceptance Criteria:**
 
 - [ ] `cargo metadata --no-deps` at the randlee/sc-error repository root lists `sc-error-py` among `workspace_members`, with the same version as `sc-error`.
 - [ ] `crates/sc-error-py/docs/requirements.md` exists and holds every `REQ-SEP` record.
-- [ ] The crates.io publish time of `sc-error-py` 0.2.3 is earlier than that of every sc-runtime crate whose manifest depends on `sc-error-py`.
+- [ ] The crates.io publish time of `sc-error-py` 0.2.4 is earlier than that of every sc-runtime crate whose manifest depends on `sc-error-py`.
 - [ ] A randlee/sc-error workflow that runs on `pull_request` has a job step that runs `cargo test` with `working-directory: crates/sc-error-py`, and that job passes on the pull request that adds it.
 
 ### Related Documents
@@ -229,11 +233,11 @@ Amended 2026-12-28 (phase-m, decision D95): release target 0.2.3, all sc-error c
 
 ### Requirement Statement
 
-Source: ATM Python wheel helper need (ANC-006 and pyr D67, ATM message 01MAWEZA8VBD72WSVJYMZJ4D88).
+Source: a Python wheel returns a library failure as an ScError value instead of raising it (decision D67).
 
 **MUST statements:**
 
-- `sc-error-py` MUST expose a sealed public `IntoPyReturn` trait with `fn into_py_return(self, py: Python<'_>) -> PyResult<Py<PyAny>>`, implemented for `Result<T, E>` where `T: IntoPyObject` and `E: Into<sc_error::Error>`.
+- `sc-error-py` MUST expose `pub fn into_py_return<T, E>(result: Result<T, E>, py: Python<'_>) -> PyResult<Py<PyAny>>` where `T: IntoPyObject` and `E: Into<sc_error::Error>`.
 - For an `Ok` result, `into_py_return` MUST return the Python object converted from its `T` value.
 - For an `Err` result, `into_py_return` MUST return an `ScError` value converted from its `E` value.
 
@@ -245,11 +249,13 @@ Source: ATM Python wheel helper need (ANC-006 and pyr D67, ATM message 01MAWEZA8
 
 Python callers receive a successful value or an `ScError` value through one conversion seam.
 
+PyO3 converts `Ok(())` to an empty tuple, unlike a plain `PyResult<()>` pyfunction. A function with nothing to return should map it with `result.map(|()| py.None())` before calling `into_py_return`.
+
 ### Success Criteria
 
 **Acceptance Criteria:**
 
-- [ ] A compile-time test verifies the public trait signature, implementation bounds, and sealed boundary.
+- [ ] A compile-time test verifies the public function signature and generic bounds.
 - [ ] Tests verify the converted value for an `Ok` result and the `ScError` value for an `Err` result.
 - [ ] Tests verify that a `PyErr` is returned only when Python object construction fails.
 
@@ -262,7 +268,7 @@ Python callers receive a successful value or an `ScError` value through one conv
 
 ### Requirement Statement
 
-Source: ATM Python wheel testing helper need, ANC-006 and pyr D67 (ATM 01MAWEZA8VBD72WSVJYMZJ4D88).
+Source: a Python wheel returns a library failure as an ScError value instead of raising it (decision D67).
 
 **MUST statements:**
 

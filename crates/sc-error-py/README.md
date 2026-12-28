@@ -42,6 +42,16 @@ The JSON key for `class_` is `class`. Each read of `details` or `hints` returns 
 fresh container. `to_json()` preserves the complete source document, including
 causes. Assigning attributes raises `AttributeError`.
 
+Use `into_py_return(result, py)` to convert a Rust result into either its Python
+success value or an `ScError` value. `PyO3` converts `Ok(())` to an empty tuple,
+not `None`; for a function with nothing to return, pass
+`result.map(|()| py.None())` to `into_py_return`.
+
+The `testing` feature registers `assert_sc_error` for wheel tests. Enable it
+only for the wheel's own test build, never as a normal-dependency feature:
+Cargo unifies features across a build and could otherwise include the helper
+in a released wheel.
+
 Run `cargo test --locked` here with an embeddable Python 3.11 or newer.
 Set `PYO3_PYTHON` to select the interpreter.
 

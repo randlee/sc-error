@@ -76,50 +76,18 @@ pub fn from_json(text: &str) -> ScError {
     parse(text).unwrap_or_else(|error| ScError::from(&error))
 }
 
-mod sealed {
-    pub trait Sealed {}
-    impl<T, E> Sealed for Result<T, E> where E: Into<sc_error::Error> {}
-}
-
 /// Convert a Rust result into either its Python value or an `ScError` value.
-///
-/// The blanket implementation accepts owned values implementing
-/// `for<'py> IntoPyObject<'py>` and errors convertible to `sc_error::Error`.
-/// Python exceptions are returned only if constructing the object fails.
-///
-/// External types cannot implement this sealed trait:
-///
-/// ```compile_fail
-/// use pyo3::prelude::*;
-/// use sc_error_py::IntoPyReturn;
-/// struct External;
-/// impl IntoPyReturn for External {
-///     fn into_py_return(self, _: Python<'_>) -> PyResult<Py<PyAny>> {
-///         unreachable!()
-///     }
-/// }
-/// ```
 ///
 /// # Errors
 /// Returns the Python exception if conversion or object construction fails.
-pub trait IntoPyReturn: sealed::Sealed {
-    /// Construct the Python result value.
-    ///
-    /// # Errors
-    /// Returns the Python exception if object construction fails.
-    fn into_py_return(self, py: Python<'_>) -> PyResult<Py<PyAny>>;
-}
-
-impl<T, E> IntoPyReturn for Result<T, E>
+pub fn into_py_return<'py, T, E>(result: Result<T, E>, py: Python<'py>) -> PyResult<Py<PyAny>>
 where
-    T: for<'py> IntoPyObject<'py>,
+    T: IntoPyObject<'py>,
     E: Into<sc_error::Error>,
 {
-    fn into_py_return(self, py: Python<'_>) -> PyResult<Py<PyAny>> {
-        match self {
-            Ok(value) => value.into_py_any(py),
-            Err(error) => Py::new(py, ScError::from(&error.into())).map(Py::into_any),
-        }
+    match result {
+        Ok(value) => value.into_py_any(py),
+        Err(error) => Py::new(py, ScError::from(&error.into())).map(Py::into_any),
     }
 }
 

@@ -1,12 +1,12 @@
 //! Contract tests for REQ-SEP-0005.
 use pyo3::{exceptions::PyValueError, prelude::*};
-use sc_error_py::{IntoPyReturn, ScError};
+use sc_error_py::{ScError, into_py_return};
 
 #[test]
 fn success_converts_the_owned_value() {
     Python::attach(|py| {
         let result: Result<String, sc_error::Error> = Ok("hello".to_owned());
-        let object = result.into_py_return(py).unwrap();
+        let object = into_py_return(result, py).unwrap();
         assert_eq!(object.bind(py).extract::<String>().unwrap(), "hello");
     });
 }
@@ -20,7 +20,7 @@ fn library_failure_returns_a_python_error_value() {
         let expected_code = error.code().wire().to_owned();
         let expected_class = error.class().name().to_owned();
         let result: Result<String, sc_error::Error> = Err(error);
-        let object = result.into_py_return(py).unwrap();
+        let object = into_py_return(result, py).unwrap();
         let value = object.bind(py);
         assert!(value.is_instance_of::<ScError>());
         assert_eq!(
@@ -57,7 +57,7 @@ impl From<DomainFailure> for sc_error::Error {
 fn convertible_error_type_returns_an_error_value() {
     Python::attach(|py| {
         let result: Result<String, DomainFailure> = Err(DomainFailure);
-        let object = result.into_py_return(py).unwrap();
+        let object = into_py_return(result, py).unwrap();
         let value = object.bind(py);
         assert!(value.is_instance_of::<ScError>());
         assert_eq!(
@@ -86,11 +86,34 @@ impl<'py> IntoPyObject<'py> for ConversionFailure {
 fn construction_failure_returns_the_python_exception() {
     Python::attach(|py| {
         let result: Result<ConversionFailure, sc_error::Error> = Ok(ConversionFailure);
-        let error = result.into_py_return(py).unwrap_err();
+        let error = into_py_return(result, py).unwrap_err();
         assert!(error.is_instance_of::<PyValueError>(py));
         assert_eq!(
             error.value(py).str().unwrap().to_str().unwrap(),
             "construction failed"
         );
+    });
+}
+
+#[test]
+fn unit_can_be_mapped_to_python_none() {
+    Python::attach(|py| {
+        let raw: Result<(), sc_error::Error> = Ok(());
+        let tuple = into_py_return(raw, py).unwrap();
+        assert!(tuple.bind(py).is_instance_of::<pyo3::types::PyTuple>());
+        assert_eq!(tuple.bind(py).len().unwrap(), 0);
+        let result: Result<(), sc_error::Error> = Ok(());
+        let object = into_py_return(result.map(|()| py.None()), py).unwrap();
+        assert!(object.bind(py).is_none());
+    });
+}
+
+#[test]
+fn python_bound_success_value_can_be_returned() {
+    Python::attach(|py| {
+        let value = pyo3::types::PyString::new(py, "bound");
+        let result: Result<_, sc_error::Error> = Ok(value);
+        let object = into_py_return(result, py).unwrap();
+        assert_eq!(object.bind(py).extract::<String>().unwrap(), "bound");
     });
 }
