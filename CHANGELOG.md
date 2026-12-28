@@ -7,6 +7,7 @@
   values of `to_json`. It also works with `#[serde(flatten)]`, in tagged enums and in other formats. TOML has no null,
   so an error with a null detail cannot be written as TOML.
 - New: `Error::is` and `Error::class_is` compare the code and the class. `ERROR_SCHEMA` holds the schema of the document.
+- The crates now require each other at exactly the same version. Update all `sc-error` crates that you use together.
 
 ## 0.2.1
 
