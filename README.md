@@ -20,5 +20,6 @@ languages as one JSON document.
 
 ## Development
 
-`just setup` installs the tools. `just lint` and `just test` run the checks. Open pull requests against `develop`; `main` holds
+`just setup` installs the tools. `just lint` and `just test` run the checks of the Rust crates; `npm test` in
+`packages/sc-error-ts` runs those of the TypeScript package. Open pull requests against `develop`; `main` holds
 the released versions.

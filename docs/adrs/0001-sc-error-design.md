@@ -28,7 +28,8 @@ From then on, sc-compose's ADR-0029 says only how sc-compose uses the crates.
   form for reading. `Error` has no `PartialEq`: compare with `is` and `class_is`.
   Known gap: the output is right only where serde_json writes the error as a value of its own. In a field with
   `#[serde(flatten)]`, or in a format other than JSON, the document becomes one text under an internal key of
-  serde_json, without an error. In an internally tagged enum serialization fails.
+  serde_json, without an error. In an internally tagged enum serialization fails, and so does
+  `serde_json::to_value` when the details are nested deeper than the limit of serde_json, about 128 levels.
 - The crates forbid `unsafe` code. The allocation tests use `allocation-counter`, a development dependency only.
 - `fill` defines how a template is filled. The generated enum follows the same rules in its own code, and a test
   compares the two.
@@ -130,6 +131,8 @@ Each adapter has its own requirements in its `docs/requirements.md`. Each is opt
 
 - An application may supply its own table. The defaults cover the standard classes.
 - The Rust side has one validator of the document, in `sc-error-http`. `sc-error-py` uses it.
+  Known gap: `ErrorDocument` refuses details nested deeper than that limit, although `validate_document` accepts them and
+  `sc-error` can write them.
 
 ## Consequences
 

@@ -1,6 +1,7 @@
 # Error document `sc-error/1`
 
-`Error::to_json()` is the sole wire writer. Adapters send this text unchanged;
+`Error::to_json()` is the sole writer of an `Error`. `ErrorDocument::to_json()`
+in `sc-error-http` writes a document that was read. Adapters send this text unchanged;
 `Error::fields()` is the shared reader for text presentations and getters.
 The JSON Schema 2020-12 definition is [`error-1.json`](../schema/error-1.json).
 
