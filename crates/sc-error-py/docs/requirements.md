@@ -1,6 +1,6 @@
 # `sc-error-py` Requirements
 
-**ID Range:** REQ-SEP-0001 through REQ-SEP-0005
+**ID Range:** REQ-SEP-0001 through REQ-SEP-0006
 **Status:** Draft
 **Created:** 2026-12-27
 **Last Updated:** 2026-12-27
@@ -26,7 +26,7 @@ to the sc-error repository later.
 
 | Range | Area | Scope |
 |---|---|---|
-| REQ-SEP-0001 through REQ-SEP-0005 | Requirements | - |
+| REQ-SEP-0001 through REQ-SEP-0006 | Requirements | - |
 
 ---
 
@@ -249,3 +249,32 @@ Python callers receive a successful value or an `ScError` value through one conv
 - [ ] A compile-time test verifies the public trait signature, implementation bounds, and sealed boundary.
 - [ ] Tests verify the converted value for an `Ok` result and the `ScError` value for an `Err` result.
 - [ ] Tests verify that a `PyErr` is returned only when Python object construction fails.
+
+---
+
+## REQ-SEP-0006: Python error assertion helper
+
+**Status:** Draft
+
+### Requirement Statement
+
+**MUST statements:**
+
+- `sc-error-py` MUST expose `sc_error.assert_sc_error` in its Python module if and only if the Cargo feature `testing` is enabled.
+- `assert_sc_error(obj, code, class_)` MUST check exactly three conditions: `isinstance(obj, sc_error.ScError)`, exact string equality of `obj.code` and `code`, and exact string equality of `obj.class_` and `class_`.
+- When all three conditions match, `assert_sc_error` MUST return Python `None`.
+- When any condition does not match, `assert_sc_error` MUST raise `AssertionError` with a message naming each failed check and its expected and actual values; for a type mismatch, the actual value is the actual type name with `obj`'s `repr`.
+
+### Rationale
+
+The wheel tests use this helper to check the type, code, and class of a returned error. Tests check message, hints, and details separately with plain assertions.
+
+### Success Criteria
+
+**Acceptance Criteria:**
+
+- [ ] With the `testing` feature disabled, the Python module does not register `assert_sc_error`; with it enabled, the module registers it.
+- [ ] A Python test supplies an `sc_error.ScError` whose `code` and `class_` exactly match the requested strings, and verifies the helper returns `None`.
+- [ ] Python tests independently mismatch the type, code, and class, and verify `AssertionError` names each failed check with its expected and actual values, including the actual type name and object `repr` for a type mismatch.
+- [ ] A Python test mismatches code and class together and verifies both failed checks appear in the exception message.
+- [ ] Python tests verify the helper does not return a boolean for matching or mismatching input.
