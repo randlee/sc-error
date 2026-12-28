@@ -23,3 +23,10 @@ languages as one JSON document.
 `just setup` installs the tools. `just lint` and `just test` run the checks of the Rust crates; `npm test` in
 `packages/sc-error-ts` runs those of the TypeScript package. Open pull requests against `develop`; `main` holds
 the released versions.
+
+## Release version bumps
+
+Bump the workspace, internal exact pins and npm package metadata together. Refresh both
+`Cargo.lock` and `crates/sc-error-http/tests/consumer/Cargo.lock`; for the isolated consumer,
+run `cargo update --manifest-path crates/sc-error-http/tests/consumer/Cargo.toml -p sc-error`.
+Its CI tests use `--locked`, so leaving the old local crate versions there blocks the release.

@@ -2,10 +2,11 @@ use std::error::Error as StdError;
 
 use crate::validation::{self, RawDocument};
 use sc_error::{Cause, Error, Field};
-use serde_json::{Value, value::RawValue};
+use serde_json::value::RawValue;
 
 /// The serde form of an sc-error/1 document. [REQ-SEH-0005]
-#[derive(Clone, Debug, PartialEq, serde::Serialize)]
+/// Equality ignores object-key order and preserves list order; `to_json` retains wire order.
+#[derive(Clone, Debug, serde::Serialize)]
 #[non_exhaustive]
 pub struct ErrorDocument {
     /// Wire schema identifier.
@@ -19,11 +20,33 @@ pub struct ErrorDocument {
     /// Occurrence message.
     pub message: String,
     /// Structured occurrence details.
-    pub details: Value,
+    pub details: Field,
     /// Recovery hints in attachment order.
     pub hints: Vec<String>,
     /// Nearest-first cause links, including complete nested error documents.
-    pub cause: Vec<Value>,
+    pub cause: Vec<Field>,
+}
+
+impl PartialEq for ErrorDocument {
+    fn eq(&self, other: &Self) -> bool {
+        sorted(self.value()) == sorted(other.value())
+    }
+}
+
+fn sorted(field: Field) -> Field {
+    match field {
+        Field::List(values) => Field::List(values.into_iter().map(sorted).collect()),
+        Field::Object(mut values) => {
+            values.sort_by(|(a, _), (b, _)| a.cmp(b));
+            Field::Object(
+                values
+                    .into_iter()
+                    .map(|(key, value)| (key, sorted(value)))
+                    .collect(),
+            )
+        }
+        value => value,
+    }
 }
 
 impl<'de> serde::Deserialize<'de> for ErrorDocument {
@@ -69,7 +92,7 @@ impl From<&Error> for ErrorDocument {
             class: fields.class.name().into(),
             severity: fields.severity.as_str().into(),
             message: fields.message.into_owned(),
-            details: field_value(Field::Object(
+            details: normalize(Field::Object(
                 fields
                     .details
                     .into_iter()
@@ -81,7 +104,7 @@ impl From<&Error> for ErrorDocument {
                 .cause
                 .into_iter()
                 .enumerate()
-                .map(|(index, link)| cause_value(link, error, index))
+                .map(|(index, link)| normalize(cause_value(link, error, index)))
                 .collect(),
         }
     }
@@ -92,109 +115,70 @@ impl ErrorDocument {
     /// [REQ-SEH-0005, D49]
     #[must_use]
     pub fn to_json(&self) -> String {
-        json_text(&self.value())
+        self.value().to_json()
     }
 
-    fn value(&self) -> Value {
-        object([
-            ("schema", self.schema.clone().into()),
-            ("code", self.code.clone().into()),
-            ("class", self.class.clone().into()),
-            ("severity", self.severity.clone().into()),
-            ("message", self.message.clone().into()),
-            ("details", self.details.clone()),
-            (
-                "hints",
-                Value::Array(self.hints.iter().cloned().map(Value::String).collect()),
-            ),
-            ("cause", Value::Array(self.cause.clone())),
-        ])
+    fn value(&self) -> Field {
+        Field::Object(
+            [
+                ("schema", self.schema.clone().into()),
+                ("code", self.code.clone().into()),
+                ("class", self.class.clone().into()),
+                ("severity", self.severity.clone().into()),
+                ("message", self.message.clone().into()),
+                ("details", self.details.clone()),
+                ("hints", self.hints.clone().into()),
+                ("cause", Field::List(self.cause.clone())),
+            ]
+            .into_iter()
+            .map(|(key, value)| (key.into(), value))
+            .collect(),
+        )
     }
 }
 
-fn object<const N: usize>(fields: [(&str, Value); N]) -> Value {
-    Value::Object(fields.into_iter().map(|(k, v)| (k.into(), v)).collect())
-}
-
-fn field_value(field: Field) -> Value {
+// JSON has one non-negative integer representation, independent of the source Field variant.
+fn normalize(field: Field) -> Field {
     match field {
-        Field::Null => Value::Null,
-        Field::Text(value) => value.into(),
-        Field::Int(value) => value.into(),
-        Field::UInt(value) => value.into(),
-        Field::Float(value) => value.get().into(),
-        Field::Bool(value) => value.into(),
-        Field::List(values) => Value::Array(values.into_iter().map(field_value).collect()),
-        Field::Object(values) => Value::Object(
+        Field::Int(value) => u64::try_from(value).map_or(Field::Int(value), Field::UInt),
+        Field::List(values) => Field::List(values.into_iter().map(normalize).collect()),
+        Field::Object(values) => Field::Object(
             values
                 .into_iter()
-                .map(|(k, v)| (k.into_owned(), field_value(v)))
+                .map(|(key, value)| (key, normalize(value)))
                 .collect(),
         ),
+        value => value,
     }
 }
 
-fn cause_value(link: Cause, error: &Error, index: usize) -> Value {
+fn cause_value(link: Cause, error: &Error, index: usize) -> Field {
     let source = || std::iter::successors(error.source(), |&link| link.source()).nth(index);
     match link {
-        Cause::Other { message } => object([("message", message.into())]),
+        Cause::Other { message } => Field::Object(vec![("message".into(), message.into())]),
         Cause::Io {
             message,
             kind,
             os_error,
-        } => object([
-            ("message", message.into()),
-            ("kind", kind.into()),
-            ("os_error", os_error.into()),
+        } => Field::Object(vec![
+            ("message".into(), message.into()),
+            ("kind".into(), kind.into()),
+            ("os_error".into(), os_error.map(i64::from).into()),
         ]),
         Cause::Error {
             document, message, ..
-        } => serde_json::from_str(&document).unwrap_or_else(|_| {
-            // Deep details can exceed serde_json's recursion limit. Recover the
-            // typed error only in that case, without changing the parser limit.
-            source()
-                .and_then(|link| link.downcast_ref::<Error>())
-                .map_or_else(
-                    || object([("message", message.into())]),
-                    |nested| ErrorDocument::from(nested).value(),
-                )
-        }),
+        } => serde_json::from_str::<&RawValue>(&document)
+            .and_then(crate::reader::read)
+            .unwrap_or_else(|_| {
+                // Core produces valid snapshots; retain its message if that invariant ever fails.
+                Field::Object(vec![("message".into(), message.into())])
+            }),
         // Future core cause kinds retain the source's display text.
-        _ => object([(
-            "message",
+        _ => Field::Object(vec![(
+            "message".into(),
             source()
                 .map_or_else(|| error.to_string(), ToString::to_string)
                 .into(),
         )]),
-    }
-}
-
-// Reuse core's string escaping; only floats need spelling distinct from
-// serde_json's Display. No fallible serializer is needed for a JSON value.
-fn json_text(value: &Value) -> String {
-    match value {
-        Value::String(text) => Field::Text(text.clone()).to_json(),
-        Value::Number(number) if number.is_f64() => number
-            .as_f64()
-            .map_or_else(|| number.to_string(), |value| format!("{value:?}")),
-        Value::Array(values) => format!(
-            "[{}]",
-            values.iter().map(json_text).collect::<Vec<_>>().join(",")
-        ),
-        Value::Object(values) => format!(
-            "{{{}}}",
-            values
-                .iter()
-                .map(|(key, value)| {
-                    format!(
-                        "{}:{}",
-                        Field::Text(key.clone()).to_json(),
-                        json_text(value)
-                    )
-                })
-                .collect::<Vec<_>>()
-                .join(",")
-        ),
-        value => value.to_string(),
     }
 }

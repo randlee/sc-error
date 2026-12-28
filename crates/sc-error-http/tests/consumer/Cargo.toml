@@ -1,0 +1,20 @@
+[package]
+name = "sc-error-feature-consumer"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+sc-error = { path = "../../../sc-error", features = ["serde", "conformance"] }
+sc-error-http = { path = "../..", features = ["axum"] }
+# CLI, Python and macros are included to check every crate's normal dependency features.
+sc-error-cli = { path = "../../../sc-error-cli" }
+sc-error-py = { path = "../../../sc-error-py" }
+sc-error-macros = { path = "../../../sc-error-macros" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+toml = "0.9"

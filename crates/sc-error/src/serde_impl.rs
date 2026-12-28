@@ -34,17 +34,15 @@ impl Serialize for Details<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         let mut map = serializer.serialize_map(Some(self.0.len()))?;
         for (key, value) in self.0 {
-            map.serialize_entry(key, &FieldValue(value))?;
+            map.serialize_entry(key, value)?;
         }
         map.end()
     }
 }
 
-struct FieldValue<'a>(&'a Field);
-
-impl Serialize for FieldValue<'_> {
+impl Serialize for Field {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        match self.0 {
+        match self {
             Field::Null => serializer.serialize_unit(),
             Field::Text(value) => serializer.serialize_str(value),
             Field::Int(value) => serializer.serialize_i64(*value),
@@ -54,14 +52,14 @@ impl Serialize for FieldValue<'_> {
             Field::List(values) => {
                 let mut sequence = serializer.serialize_seq(Some(values.len()))?;
                 for value in values {
-                    sequence.serialize_element(&FieldValue(value))?;
+                    sequence.serialize_element(value)?;
                 }
                 sequence.end()
             }
             Field::Object(values) => {
                 let mut map = serializer.serialize_map(Some(values.len()))?;
                 for (key, value) in values {
-                    map.serialize_entry(key.as_ref(), &FieldValue(value))?;
+                    map.serialize_entry(key.as_ref(), value)?;
                 }
                 map.end()
             }
