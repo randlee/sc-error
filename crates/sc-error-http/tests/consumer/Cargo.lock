@@ -267,7 +267,7 @@ dependencies = [
 
 [[package]]
 name = "sc-error"
-version = "0.2.3"
+version = "0.2.4"
 dependencies = [
  "sc-error-macros",
  "serde",
@@ -275,7 +275,7 @@ dependencies = [
 
 [[package]]
 name = "sc-error-cli"
-version = "0.2.3"
+version = "0.2.4"
 dependencies = [
  "sc-error",
 ]
@@ -296,7 +296,7 @@ dependencies = [
 
 [[package]]
 name = "sc-error-http"
-version = "0.2.3"
+version = "0.2.4"
 dependencies = [
  "axum",
  "http",
@@ -307,11 +307,11 @@ dependencies = [
 
 [[package]]
 name = "sc-error-macros"
-version = "0.2.3"
+version = "0.2.4"
 
 [[package]]
 name = "sc-error-py"
-version = "0.2.3"
+version = "0.2.4"
 dependencies = [
  "pyo3",
  "sc-error",

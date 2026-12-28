@@ -1,4 +1,7 @@
 #![doc = include_str!("../README.md")]
+use pyo3::IntoPyObjectExt;
+#[cfg(feature = "testing")]
+use pyo3::exceptions::PyAssertionError;
 use pyo3::prelude::*;
 
 /// Frozen Python value: assignment raises `AttributeError`. [REQ-SEP-0002]
@@ -73,11 +76,64 @@ pub fn from_json(text: &str) -> ScError {
     parse(text).unwrap_or_else(|error| ScError::from(&error))
 }
 
+/// Convert a Rust result into either its Python value or an `ScError` value.
+///
+/// # Errors
+/// Returns the Python exception if conversion or object construction fails.
+pub fn into_py_return<'py, T, E>(result: Result<T, E>, py: Python<'py>) -> PyResult<Py<PyAny>>
+where
+    T: IntoPyObject<'py>,
+    E: Into<sc_error::Error>,
+{
+    match result {
+        Ok(value) => value.into_py_any(py),
+        Err(error) => Py::new(py, ScError::from(&error.into())).map(Py::into_any),
+    }
+}
+
+/// Assert the value is an `ScError` with the expected code and class.
+///
+/// # Errors
+/// Raises `AssertionError` for a mismatch.
+#[cfg(feature = "testing")]
+#[pyfunction]
+pub fn assert_sc_error(obj: &Bound<'_, PyAny>, code: &str, class_: &str) -> PyResult<()> {
+    let Ok(value) = obj.cast::<ScError>() else {
+        let name = obj.get_type().name()?;
+        let repr = match obj.repr() {
+            Ok(repr) => repr.to_string(),
+            Err(error) => format!("<repr failed: {error}>"),
+        };
+        return Err(PyAssertionError::new_err(format!(
+            "type: expected sc_error.ScError, actual {name} ({repr})"
+        )));
+    };
+    let value = value.borrow();
+    let mut failures = Vec::new();
+    if value.code != code {
+        failures.push(format!("code: expected {code:?}, actual {:?}", value.code));
+    }
+    if value.class != class_ {
+        failures.push(format!(
+            "class_: expected {class_:?}, actual {:?}",
+            value.class
+        ));
+    }
+    if failures.is_empty() {
+        Ok(())
+    } else {
+        Err(PyAssertionError::new_err(failures.join("; ")))
+    }
+}
+
 /// Registers `ScError` and `from_json` on a host crate's module.
 ///
 /// # Errors
 /// Returns the Python exception if adding the class or parser fails.
 pub fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<ScError>()?;
-    module.add_function(wrap_pyfunction!(from_json, module)?)
+    module.add_function(wrap_pyfunction!(from_json, module)?)?;
+    #[cfg(feature = "testing")]
+    module.add_function(wrap_pyfunction!(assert_sc_error, module)?)?;
+    Ok(())
 }
