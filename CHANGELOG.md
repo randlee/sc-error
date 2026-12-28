@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.2 (not released)
+## 0.2.2
 
 - New packages: `sc-error-cli`, `sc-error-http`, `sc-error-py`, and `@synaptic-canvas/sc-error` for TypeScript.
 - New: the optional `serde` feature, off by default, implements `Serialize` for `Error`, with the keys and
