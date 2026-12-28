@@ -36,10 +36,18 @@ fn serializes_the_same_document_as_to_json_including_nested_causes() {
         .with_source(inner);
     let expected: serde_json::Value = serde_json::from_str(&error.to_json()).unwrap();
     assert_eq!(serde_json::to_value(&error).unwrap(), expected);
-    assert_eq!(serde_json::to_string(&error).unwrap(), error.to_json());
+    let encoded = serde_json::to_string(&error).unwrap();
     assert_eq!(
-        serde_json::to_string(&Wrapper { error: &error }).unwrap(),
-        format!("{{\"error\":{}}}", error.to_json())
+        serde_json::from_str::<serde_json::Value>(&encoded).unwrap(),
+        expected
+    );
+    assert_eq!(encoded.matches("\"same\":").count(), 4);
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(
+            &serde_json::to_string(&Wrapper { error: &error }).unwrap()
+        )
+        .unwrap(),
+        serde_json::json!({"error": expected})
     );
     assert_eq!(expected["details"]["context"], "value");
     assert_eq!(expected["hints"][0], "retry");
@@ -54,12 +62,16 @@ fn float_formats_match() {
             "f",
             sc_error::Field::Float(sc_error::Finite::new(n).unwrap()),
         );
-        assert_eq!(serde_json::to_string(&e).unwrap(), e.to_json(), "{n:?}");
+        assert_eq!(
+            serde_json::to_value(&e).unwrap(),
+            serde_json::from_str::<serde_json::Value>(&e.to_json()).unwrap(),
+            "{n:?}"
+        );
     }
 }
 
 #[test]
-fn wire_scalar_spelling_matches_serde_json() {
+fn serialized_scalar_values_match_to_json() {
     for number in [
         0.0,
         -0.0,
@@ -75,18 +87,19 @@ fn wire_scalar_spelling_matches_serde_json() {
         1.234_567_890_123_456_7,
     ] {
         let field = sc_error::Field::Float(sc_error::Finite::new(number).unwrap());
+        let expected: serde_json::Value = serde_json::from_str(&field.to_json()).unwrap();
+        let error = sc_error::Error::internal("number").with_field("number", field);
         assert_eq!(
-            field.to_json(),
-            serde_json::to_string(&number).unwrap(),
+            serde_json::to_value(&error).unwrap()["details"]["number"],
+            expected,
             "{number:?}"
         );
     }
     let controls: String = (0..=31).map(char::from).collect();
     for text in [controls.as_str(), "\"\\/\u{7f}\u{2028}\u{2029}é🦀"] {
-        assert_eq!(
-            sc_error::Field::Text(text.into()).to_json(),
-            serde_json::to_string(text).unwrap()
-        );
+        let error = sc_error::Error::internal("text").with_field("text", text);
+        let expected: serde_json::Value = serde_json::from_str(&error.to_json()).unwrap();
+        assert_eq!(serde_json::to_value(&error).unwrap(), expected);
     }
 }
 
@@ -127,6 +140,38 @@ fn error_is_an_internally_tagged_enum_payload() {
         .unwrap()
         .insert("event".into(), "Failed".into());
     assert_eq!(actual, expected);
+}
+
+#[test]
+fn adjacent_and_untagged_enum_payloads_keep_the_document() {
+    #[derive(serde::Serialize)]
+    #[serde(tag = "event", content = "payload")]
+    enum Adjacent<'a> {
+        Failed(&'a sc_error::Error),
+    }
+    #[derive(serde::Serialize)]
+    #[serde(untagged)]
+    enum Untagged<'a> {
+        Failed(&'a sc_error::Error),
+    }
+    let error = sc_error::Error::internal("enum payload");
+    let expected: serde_json::Value = serde_json::from_str(&error.to_json()).unwrap();
+    assert_eq!(
+        serde_json::to_value(Adjacent::Failed(&error)).unwrap(),
+        serde_json::json!({"event": "Failed", "payload": expected})
+    );
+    assert_eq!(
+        serde_json::to_value(Untagged::Failed(&error)).unwrap(),
+        expected
+    );
+}
+
+#[test]
+fn toml_rejects_a_null_detail() {
+    let plain = sc_error::Error::internal("TOML");
+    toml::to_string(&Wrapper { error: &plain }).unwrap();
+    let null = plain.with_field("absent", sc_error::Field::Null);
+    toml::to_string(&Wrapper { error: &null }).unwrap_err();
 }
 
 #[test]

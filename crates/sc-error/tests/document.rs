@@ -123,7 +123,7 @@ fn repeated_field_keys_replace_in_place_and_typed_details_replace_fields() {
 fn fields_escape_quotes_controls_and_preserve_non_ascii_and_null() {
     assert_eq!(
         Field::from("\"\\\n\r\t\x08\x0c\0é😀").to_json(),
-        "\"\\\"\\\\\\n\\r\\t\\b\\f\\u0000é😀\""
+        "\"\\\"\\\\\\n\\r\\t\\u0008\\u000c\\u0000é😀\""
     );
     assert_eq!(Field::Null.to_json(), "null");
     assert_eq!(Field::from(None::<String>), Field::Null);

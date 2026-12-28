@@ -7,7 +7,7 @@
 //! read the declared data through [`Error::fields`], [`Class`] and
 //! [`Catalog`].
 //!
-//! The default build uses a small float formatter and no Serde. It names nothing from any one project.
+//! The default build has no third-party runtime dependencies and names nothing from any one project.
 //! The [`strategies`] page says how to use it well.
 //!
 //! # Examples

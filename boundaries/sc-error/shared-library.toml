@@ -17,7 +17,7 @@ roots = ["Error", "error_codes", "error_group"]
 
 [dependencies]
 allowed_dependents = ["sc-error-http", "sc-error-cli", "sc-error-py"]
-allowed_dependencies = ["sc-error-macros", "zmij"]
+allowed_dependencies = ["sc-error-macros"]
 forbidden_edges = []
 
 [references]

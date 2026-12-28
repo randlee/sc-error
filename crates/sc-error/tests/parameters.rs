@@ -60,7 +60,7 @@ fn finite_floats_are_numbers_in_details() {
         (2.0, "2", "2.0"),
         (-0.5, "-0.5", "-0.5"),
         (0.1, "0.1", "0.1"),
-        (1e21, "1000000000000000000000", "1e+21"),
+        (1e21, "1000000000000000000000", "1e21"),
     ] {
         let (message, field) = shown(&codes::rate(value));
         assert_eq!(message, text);

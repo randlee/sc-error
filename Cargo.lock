@@ -286,7 +286,6 @@ dependencies = [
  "serde",
  "serde_json",
  "toml",
- "zmij",
 ]
 
 [[package]]

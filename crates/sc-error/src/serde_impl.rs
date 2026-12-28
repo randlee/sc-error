@@ -7,6 +7,7 @@ use serde::{
 };
 
 /// Errors cannot be deserialized because their codes refer to static rows.
+/// Formats without null values, such as TOML, reject null detail values.
 ///
 /// ```compile_fail,E0277
 /// let _: sc_error::Error = serde_json::from_str("{}").unwrap();
