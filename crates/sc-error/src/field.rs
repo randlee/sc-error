@@ -1,4 +1,4 @@
-//! Dependency-free structured error data and JSON writing.
+//! Structured error data and canonical JSON writing.
 
 use std::{any::Any, borrow::Cow, fmt::Write, path::Path};
 
@@ -55,7 +55,7 @@ impl Field {
             Self::Text(text) => quote(text),
             Self::Int(value) => value.to_string(),
             Self::UInt(value) => value.to_string(),
-            Self::Float(value) => format!("{:?}", value.get()),
+            Self::Float(value) => zmij::Buffer::new().format_finite(value.get()).into(),
             Self::Bool(value) => value.to_string(),
             Self::List(values) => format!(
                 "[{}]",
@@ -83,6 +83,8 @@ pub(crate) fn quote(text: &str) -> String {
         match ch {
             '"' => out.push_str("\\\""),
             '\\' => out.push_str("\\\\"),
+            '\u{8}' => out.push_str("\\b"),
+            '\u{c}' => out.push_str("\\f"),
             '\n' => out.push_str("\\n"),
             '\r' => out.push_str("\\r"),
             '\t' => out.push_str("\\t"),

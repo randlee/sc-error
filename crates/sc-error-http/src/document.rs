@@ -88,11 +88,11 @@ impl From<&Error> for ErrorDocument {
 }
 
 impl ErrorDocument {
-    /// Serializes with sc-error's escaping, float spelling and field order.
-    /// [REQ-SEH-0005, D49]
+    /// Serializes with canonical `serde_json` spelling and document field order.
+    /// [REQ-SEH-0005, D92]
     #[must_use]
     pub fn to_json(&self) -> String {
-        json_text(&self.value())
+        self.value().to_string()
     }
 
     fn value(&self) -> Value {
@@ -166,35 +166,5 @@ fn cause_value(link: Cause, error: &Error, index: usize) -> Value {
                 .map_or_else(|| error.to_string(), ToString::to_string)
                 .into(),
         )]),
-    }
-}
-
-// Reuse core's string escaping; only floats need spelling distinct from
-// serde_json's Display. No fallible serializer is needed for a JSON value.
-fn json_text(value: &Value) -> String {
-    match value {
-        Value::String(text) => Field::Text(text.clone()).to_json(),
-        Value::Number(number) if number.is_f64() => number
-            .as_f64()
-            .map_or_else(|| number.to_string(), |value| format!("{value:?}")),
-        Value::Array(values) => format!(
-            "[{}]",
-            values.iter().map(json_text).collect::<Vec<_>>().join(",")
-        ),
-        Value::Object(values) => format!(
-            "{{{}}}",
-            values
-                .iter()
-                .map(|(key, value)| {
-                    format!(
-                        "{}:{}",
-                        Field::Text(key.clone()).to_json(),
-                        json_text(value)
-                    )
-                })
-                .collect::<Vec<_>>()
-                .join(",")
-        ),
-        value => value.to_string(),
     }
 }

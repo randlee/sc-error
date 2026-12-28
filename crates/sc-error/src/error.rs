@@ -352,31 +352,45 @@ impl Error {
     /// Returns every reportable field at once.
     #[must_use]
     pub fn fields(&self) -> ErrorFields<'_> {
-        let mut cause = Vec::new();
-        let mut next = StdError::source(self);
-        while let Some(source) = next {
-            if let Some(error) = source.downcast_ref::<Self>() {
-                cause.push(Cause::Error {
-                    code: error.code(),
-                    class: error.class(),
-                    message: error.message().into_owned(),
-                    document: error.to_json(),
-                });
-                break;
-            }
-            cause.push(if let Some(io) = source.downcast_ref::<std::io::Error>() {
-                Cause::Io {
-                    message: io.to_string(),
-                    kind: format!("{:?}", io.kind()),
-                    os_error: io.raw_os_error(),
+        let mut fields = self.fields_without_cause();
+        fields.cause = self
+            .sources()
+            .map(|source| {
+                if let Some(error) = source.downcast_ref::<Self>() {
+                    return Cause::Error {
+                        code: error.code(),
+                        class: error.class(),
+                        message: error.message().into_owned(),
+                        document: error.to_json(),
+                    };
                 }
+                if let Some(io) = source.downcast_ref::<std::io::Error>() {
+                    Cause::Io {
+                        message: io.to_string(),
+                        kind: format!("{:?}", io.kind()),
+                        os_error: io.raw_os_error(),
+                    }
+                } else {
+                    Cause::Other {
+                        message: source.to_string(),
+                    }
+                }
+            })
+            .collect();
+        fields
+    }
+
+    pub(crate) fn sources(&self) -> impl Iterator<Item = &(dyn StdError + 'static)> {
+        std::iter::successors(StdError::source(self), |&source| {
+            if source.is::<Self>() {
+                None
             } else {
-                Cause::Other {
-                    message: source.to_string(),
-                }
-            });
-            next = source.source();
-        }
+                source.source()
+            }
+        })
+    }
+
+    pub(crate) fn fields_without_cause(&self) -> ErrorFields<'_> {
         let context = self.context.as_deref();
         let mut hints = context.map_or_else(Vec::new, |context| context.hints.clone());
         let template = self.code.hint();
@@ -410,7 +424,7 @@ impl Error {
             message: self.message(),
             hints,
             details,
-            cause,
+            cause: Vec::new(),
         }
     }
 
