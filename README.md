@@ -10,7 +10,8 @@ languages as one JSON document.
 
 - [Error strategies](crates/sc-error/docs/strategies.md)
 - [The JSON document](crates/sc-error/docs/error-document.md)
-- [Design rules](docs/adrs/0001-sc-error-design.md)
+- [Design rules](docs/adrs/0001-sc-error-design.md), with the [design documents](docs/design/0.2.0.md) and the
+  [decision history](docs/history/adr-0029-decisions.md)
 - [Changelog](CHANGELOG.md)
 
 ## Development

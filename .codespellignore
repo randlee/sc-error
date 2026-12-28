@@ -1,2 +1,3 @@
 # serde::ser is the upstream serialization module.
 ser
+statics
