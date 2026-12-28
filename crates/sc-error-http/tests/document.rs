@@ -1,6 +1,24 @@
-use sc_error::{Error, Ulid, error_codes};
+use sc_error::{Error, Field, Ulid, error_codes};
 use sc_error_http::ErrorDocument;
 use serde::Deserialize;
+
+fn member<'a>(object: &'a Field, name: &str) -> &'a Field {
+    let Field::Object(entries) = object else {
+        panic!("expected an object")
+    };
+    &entries
+        .iter()
+        .find(|(key, _)| key == name)
+        .expect("member")
+        .1
+}
+
+fn element(value: &Field, index: usize) -> &Field {
+    let Field::List(values) = value else {
+        panic!("expected a list")
+    };
+    &values[index]
+}
 
 mod codes {
     use super::error_codes;
@@ -33,16 +51,25 @@ fn round_trip_is_byte_equal_with_float_u64_ulid_and_nested_cause() {
     let doc: ErrorDocument = serde_json::from_str(&text).unwrap();
     assert_eq!(doc, ErrorDocument::from(&error));
     assert_eq!(doc.to_json(), text, "deserialize->serialize byte equality");
-    assert_eq!(doc.details["big"], serde_json::json!(u64::MAX));
-    assert_eq!(doc.details["big"].as_u64(), Some(u64::MAX));
-    assert_eq!(doc.details["id"], "01ARZ3NDEKTSV4RRFFQ69G5FAV");
-    assert_eq!(doc.cause.len(), 1);
-    assert_eq!(doc.cause[0]["schema"], "sc-error/1");
+    assert_eq!(member(&doc.details, "big"), &Field::UInt(u64::MAX));
+    assert!(matches!(member(&doc.details, "big"), Field::UInt(value) if *value == u64::MAX));
     assert_eq!(
-        doc.cause[0]["details"]["big"].as_u64(),
-        Some(9_223_372_036_854_775_808)
+        member(&doc.details, "id"),
+        &Field::Text("01ARZ3NDEKTSV4RRFFQ69G5FAV".into())
     );
-    assert_eq!(doc.cause[0]["cause"][0]["message"], "disk gone");
+    assert_eq!(doc.cause.len(), 1);
+    assert_eq!(
+        member(&doc.cause[0], "schema"),
+        &Field::Text("sc-error/1".into())
+    );
+    assert_eq!(
+        member(member(&doc.cause[0], "details"), "big"),
+        &Field::UInt(9_223_372_036_854_775_808)
+    );
+    assert_eq!(
+        member(element(member(&doc.cause[0], "cause"), 0), "message"),
+        &Field::Text("disk gone".into())
+    );
 }
 
 // REQ-SEH-0005: lossless serde document and wire representation.
@@ -66,8 +93,8 @@ fn floats_survive_exactly_across_awkward_values() {
         let doc: ErrorDocument = serde_json::from_str(&text).unwrap();
         assert_eq!(doc.to_json(), text, "value {value:?}");
         assert_eq!(
-            doc.details["ratio"].as_f64(),
-            Some(value),
+            member(&doc.details, "ratio"),
+            &Field::Float(sc_error::Finite::new(value).unwrap()),
             "value {value:?}"
         );
     }
@@ -128,8 +155,11 @@ fn structured_fields_and_foreign_causes_match_the_core_document() {
     let wire: serde_json::Value = serde_json::from_str(&error.to_json()).unwrap();
     assert_eq!(serde_json::to_value(&doc).unwrap(), wire);
     assert_eq!(doc.to_json(), error.to_json());
-    assert_eq!(doc.cause[0]["message"], "foreign wrapper");
-    assert_eq!(doc.cause[1]["os_error"], 2);
+    assert_eq!(
+        member(&doc.cause[0], "message"),
+        &Field::Text("foreign wrapper".into())
+    );
+    assert_eq!(member(&doc.cause[1], "os_error"), &Field::UInt(2));
 }
 
 // REQ-SEH-0005: serde traits and the eight-key public wire shape.
@@ -277,7 +307,10 @@ fn foreign_cause_is_rendered_once() {
     let calls = Arc::new(AtomicUsize::new(0));
     let error = sample().with_source(Counted(Arc::clone(&calls)));
     let doc = ErrorDocument::from(&error);
-    assert_eq!(doc.cause[0]["message"], "original failure");
+    assert_eq!(
+        member(&doc.cause[0], "message"),
+        &Field::Text("original failure".into())
+    );
     assert_eq!(calls.load(Ordering::Relaxed), 1);
 }
 
@@ -290,4 +323,65 @@ fn deep_details_in_a_nested_error_are_lossless() {
     let nested = Error::internal("inner").with_field("deep", field);
     let outer = Error::internal("outer").with_source(nested);
     assert_eq!(ErrorDocument::from(&outer).to_json(), outer.to_json());
+}
+
+#[test]
+fn document_equality_ignores_nested_key_order_but_wire_text_preserves_it() {
+    let make = |entries| {
+        ErrorDocument::from(&Error::internal("order").with_field("tree", Field::Object(entries)))
+    };
+    let left = make(vec![
+        ("zeta".into(), 1_i64.into()),
+        ("alpha".into(), 2_i64.into()),
+    ]);
+    let right = make(vec![
+        ("alpha".into(), 2_i64.into()),
+        ("zeta".into(), 1_i64.into()),
+    ]);
+    assert_eq!(left, right);
+    assert_ne!(left.to_json(), right.to_json());
+}
+
+#[test]
+fn document_equality_keeps_list_order() {
+    let make = |values| {
+        ErrorDocument::from(&Error::internal("order").with_field("list", Field::List(values)))
+    };
+    assert_ne!(
+        make(vec![1_i64.into(), 2_i64.into()]),
+        make(vec![2_i64.into(), 1_i64.into()])
+    );
+}
+
+#[test]
+fn positive_signed_fields_normalize_to_unsigned_at_every_level() {
+    let error = Error::internal("integers")
+        .with_field("positive", 1_i64)
+        .with_field("zero", 0_i64)
+        .with_field("negative", -1_i64)
+        .with_field(
+            "nested",
+            Field::Object(vec![(
+                "list".into(),
+                Field::List(vec![Field::Int(i64::MAX)]),
+            )]),
+        )
+        .with_source(Error::internal("source").with_field("positive", 2_i64));
+    let document = ErrorDocument::from(&error);
+    assert_eq!(member(&document.details, "positive"), &Field::UInt(1));
+    assert_eq!(member(&document.details, "zero"), &Field::UInt(0));
+    assert_eq!(member(&document.details, "negative"), &Field::Int(-1));
+    assert_eq!(
+        element(member(member(&document.details, "nested"), "list"), 0),
+        &Field::UInt(i64::MAX.unsigned_abs())
+    );
+    assert_eq!(
+        member(member(&document.cause[0], "details"), "positive"),
+        &Field::UInt(2)
+    );
+    assert_eq!(
+        serde_json::from_str::<ErrorDocument>(&error.to_json()).unwrap(),
+        document
+    );
+    assert_eq!(document.to_json(), error.to_json());
 }

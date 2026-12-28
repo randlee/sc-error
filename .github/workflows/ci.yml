@@ -122,6 +122,8 @@ jobs:
       - run: cargo clippy --all-targets --all-features --locked -- -D warnings
       - run: cargo test --no-default-features --locked
       - run: cargo test --features axum --locked
+      - name: Test without workspace dev dependency feature unification
+        run: cargo test --manifest-path tests/consumer/Cargo.toml --locked
 
   test-typescript:
     runs-on: ubuntu-latest
