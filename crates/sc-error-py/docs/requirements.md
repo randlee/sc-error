@@ -228,9 +228,11 @@ Amended 2026-12-28 (phase-m, decision D95): release target 0.2.3, all sc-error c
 
 ### Requirement Statement
 
+Source: ATM Python wheel helper need (ANC-006 and pyr D67, ATM message 01MAWEZA8VBD72WSVJYMZJ4D88).
+
 **MUST statements:**
 
-- `sc-error-py` MUST expose a sealed public `IntoPyReturn` trait with `fn into_py_return(self, py: Python<'_>) -> PyResult<PyObject>`, implemented for `Result<T, E>` where `T: IntoPyObject` and `E: Into<sc_error::Error>`.
+- `sc-error-py` MUST expose a sealed public `IntoPyReturn` trait with `fn into_py_return(self, py: Python<'_>) -> PyResult<Py<PyAny>>`, implemented for `Result<T, E>` where `T: IntoPyObject` and `E: Into<sc_error::Error>`.
 - For an `Ok` result, `into_py_return` MUST return the Python object converted from its `T` value.
 - For an `Err` result, `into_py_return` MUST return an `ScError` value converted from its `E` value.
 
@@ -258,6 +260,8 @@ Python callers receive a successful value or an `ScError` value through one conv
 
 ### Requirement Statement
 
+Source: ATM Python wheel testing helper need, ANC-006 and pyr D67 (ATM 01MAWEZA8VBD72WSVJYMZJ4D88).
+
 **MUST statements:**
 
 - `sc-error-py` MUST expose `sc_error.assert_sc_error` in its Python module if and only if the Cargo feature `testing` is enabled.
@@ -277,4 +281,3 @@ The wheel tests use this helper to check the type, code, and class of a returned
 - [ ] A Python test supplies an `sc_error.ScError` whose `code` and `class_` exactly match the requested strings, and verifies the helper returns `None`.
 - [ ] Python tests independently mismatch the type, code, and class, and verify `AssertionError` names each failed check with its expected and actual values, including the actual type name and object `repr` for a type mismatch.
 - [ ] A Python test mismatches code and class together and verifies both failed checks appear in the exception message.
-- [ ] Python tests verify the helper does not return a boolean for matching or mismatching input.
