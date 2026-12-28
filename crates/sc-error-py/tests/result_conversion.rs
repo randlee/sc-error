@@ -1,0 +1,96 @@
+//! Contract tests for REQ-SEP-0005.
+use pyo3::{exceptions::PyValueError, prelude::*};
+use sc_error_py::{IntoPyReturn, ScError};
+
+#[test]
+fn success_converts_the_owned_value() {
+    Python::attach(|py| {
+        let result: Result<String, sc_error::Error> = Ok("hello".to_owned());
+        let object = result.into_py_return(py).unwrap();
+        assert_eq!(object.bind(py).extract::<String>().unwrap(), "hello");
+    });
+}
+
+#[test]
+fn library_failure_returns_a_python_error_value() {
+    Python::attach(|py| {
+        let error =
+            sc_error::Error::argument("size", "integer", "abc").with_hint("choose a number");
+        let expected_json = error.to_json();
+        let expected_code = error.code().wire().to_owned();
+        let expected_class = error.class().name().to_owned();
+        let result: Result<String, sc_error::Error> = Err(error);
+        let object = result.into_py_return(py).unwrap();
+        let value = object.bind(py);
+        assert!(value.is_instance_of::<ScError>());
+        assert_eq!(
+            value
+                .call_method0("to_json")
+                .unwrap()
+                .extract::<String>()
+                .unwrap(),
+            expected_json
+        );
+        assert_eq!(
+            value.getattr("code").unwrap().extract::<String>().unwrap(),
+            expected_code
+        );
+        assert_eq!(
+            value
+                .getattr("class_")
+                .unwrap()
+                .extract::<String>()
+                .unwrap(),
+            expected_class
+        );
+    });
+}
+
+struct DomainFailure;
+impl From<DomainFailure> for sc_error::Error {
+    fn from(_: DomainFailure) -> Self {
+        sc_error::Error::internal("domain failure")
+    }
+}
+
+#[test]
+fn convertible_error_type_returns_an_error_value() {
+    Python::attach(|py| {
+        let result: Result<String, DomainFailure> = Err(DomainFailure);
+        let object = result.into_py_return(py).unwrap();
+        let value = object.bind(py);
+        assert!(value.is_instance_of::<ScError>());
+        assert_eq!(
+            value
+                .getattr("message")
+                .unwrap()
+                .extract::<String>()
+                .unwrap(),
+            "internal error: domain failure"
+        );
+    });
+}
+
+struct ConversionFailure;
+impl<'py> IntoPyObject<'py> for ConversionFailure {
+    type Target = PyAny;
+    type Output = Bound<'py, PyAny>;
+    type Error = PyErr;
+
+    fn into_pyobject(self, _py: Python<'py>) -> Result<Self::Output, Self::Error> {
+        Err(PyValueError::new_err("construction failed"))
+    }
+}
+
+#[test]
+fn construction_failure_returns_the_python_exception() {
+    Python::attach(|py| {
+        let result: Result<ConversionFailure, sc_error::Error> = Ok(ConversionFailure);
+        let error = result.into_py_return(py).unwrap_err();
+        assert!(error.is_instance_of::<PyValueError>(py));
+        assert_eq!(
+            error.value(py).str().unwrap().to_str().unwrap(),
+            "construction failed"
+        );
+    });
+}

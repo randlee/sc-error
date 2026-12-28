@@ -193,3 +193,50 @@ for marker, replacement in (
     assert "nesting exceeds 128 containers" in failure.message
 "#);
 }
+
+#[cfg(not(feature = "testing"))]
+#[test]
+fn assertion_helper_is_absent_without_the_testing_feature() {
+    run("assert not hasattr(m, 'assert_sc_error')");
+}
+
+#[cfg(feature = "testing")]
+#[test]
+fn assertion_helper_checks_only_type_code_and_class() {
+    run(r#"
+assert m.assert_sc_error(value, ERR_ARGUMENT, "ARGUMENT") is None
+
+def rejected(obj, code, class_):
+    try:
+        m.assert_sc_error(obj, code, class_)
+    except AssertionError as error:
+        return str(error)
+    raise AssertionError("mismatch unexpectedly accepted")
+
+class Hazard:
+    @property
+    def code(self):
+        raise RuntimeError("unexpected attribute access")
+    @property
+    def class_(self):
+        raise RuntimeError("unexpected attribute access")
+    def __repr__(self):
+        return "hazard-repr"
+
+message = rejected(Hazard(), ERR_ARGUMENT, "ARGUMENT")
+assert "sc_error.ScError" in message and "Hazard" in message and "hazard-repr" in message
+
+class BrokenRepr:
+    def __repr__(self):
+        raise ValueError("repr is broken")
+message = rejected(BrokenRepr(), ERR_ARGUMENT, "ARGUMENT")
+assert "sc_error.ScError" in message and "BrokenRepr" in message and "repr is broken" in message
+message = rejected(value, "WRONG_CODE", "ARGUMENT")
+assert "code" in message and "WRONG_CODE" in message and ERR_ARGUMENT in message
+message = rejected(value, ERR_ARGUMENT, "WRONG_CLASS")
+assert "class_" in message and "WRONG_CLASS" in message and "ARGUMENT" in message
+message = rejected(value, "WRONG_CODE", "WRONG_CLASS")
+assert "code" in message and "WRONG_CODE" in message and ERR_ARGUMENT in message
+assert "class_" in message and "WRONG_CLASS" in message and "ARGUMENT" in message
+"#);
+}
