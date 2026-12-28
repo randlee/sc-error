@@ -43,14 +43,9 @@ fn check_depth(value: &RawValue, mut depth: usize) -> Result<(), Error> {
     Ok(())
 }
 
-pub(crate) fn parse_value(value: &RawValue) -> Result<serde_json::Value, Error> {
+pub(crate) fn parse_value(value: &RawValue) -> Result<sc_error::Field, Error> {
     check_depth(value, 0)?;
-    let mut deserializer = serde_json::Deserializer::from_str(value.get());
-    // The iterative preflight imposes our bound before recursive materialization.
-    deserializer.disable_recursion_limit();
-    serde_json::Value::deserialize(&mut deserializer)
-        .and_then(|value| deserializer.end().map(|()| value))
-        .map_err(|source| invalid("invalid JSON value").with_source(source))
+    crate::reader::read(value).map_err(|source| invalid("invalid JSON value").with_source(source))
 }
 fn valid_code(code: &str) -> bool {
     code.split('.').all(|part| {

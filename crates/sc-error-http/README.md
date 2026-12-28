@@ -25,7 +25,10 @@ These lookups leave the behavior of `response` and `HttpError` unchanged.
 An invalid HTTP status in a caller table is rendered as 500.
 
 `ErrorDocument` implements serde serialization and deserialization. Its eight
-public fields mirror sc-error/1. `to_json()` preserves sc-error's field order,
+public fields mirror sc-error/1. In 0.2.3, `details` is an ordered `sc_error::Field`
+object and `cause` is a `Vec<sc_error::Field>`, replacing the former `serde_json`
+values. Match `Field::Object` and `Field::List` to inspect or edit them; edits
+are reflected by serialization. `to_json()` preserves sc-error's field order,
 control-character escaping and floating-point spelling; ordinary serde output
 is JSON-value equivalent. Unknown input keys are ignored.
 
@@ -48,3 +51,9 @@ The field's root container counts as one; scalars add no depth. Nested cause
 documents count their own containers within that same bound. Validation and
 deserialization reject deeper input with an argument error before materializing
 JSON values. The Python parser uses the same gate.
+
+The crate enables only `serde_json` `raw_value`. Ordered fields and locally parsed
+finite numbers preserve the wire document without enabling `preserve_order`,
+`float_roundtrip` or `unbounded_depth` for consumers. Repeated detail keys remain
+in insertion order. Document equality ignores object-key order and retains list
+order; compare `to_json()` text when checking wire order.

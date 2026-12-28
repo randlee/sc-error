@@ -40,6 +40,7 @@ From then on, sc-compose's ADR-0029 says only how sc-compose uses the crates.
 - Within 0.2.x a release only adds: code that compiles against 0.2.0 keeps compiling, apart from the minimum Rust
   version. It does not change the text of a standard code, the meaning of a JSON key, the rule that codes are equal
   when their text is equal, or the rules in section 4. A later 0.3 may break, and the changelog names each change.
+  One exception, allowed by Rand on 2026-12-28: 0.2.3 changes `ErrorDocument.details` and `ErrorDocument.cause` in `sc-error-http` from `serde_json::Value` to `sc_error::Field`. The old types needed serde_json features that changed the behaviour of every other serde_json user in a consumer's build.
 - From 0.2.2 the crates require each other at exactly their own version (`=0.2.2`), so cargo never mixes versions.
   Rand, 2026-12-27: "sc-error and sc-error-macro and all the other sc-error-* should be version pinned.  they always
   release together". The pins are in `[workspace.dependencies]` and change with the version.

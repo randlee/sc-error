@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.3
+
+- Fixed: `sc-error-http` no longer enables serde_json `preserve_order`, `float_roundtrip` or
+  `unbounded_depth` in consumer builds. It reads ordered fields and finite numbers locally,
+  retaining wire order, float values and the depth-128 validation boundary.
+- Breaking exception approved by Rand: `ErrorDocument.details` is now `sc_error::Field` and
+  `ErrorDocument.cause` is `Vec<sc_error::Field>`, replacing serde_json values. Match the
+  `Field::Object` and `Field::List` variants to inspect or edit these fields. Repeated object
+  keys are now retained in insertion order instead of keeping only the last value.
+- With the optional `serde` feature, `Field` implements ordinary map/scalar serialization,
+  shared by the core error and HTTP document adapters.
+
 ## 0.2.2
 
 - New packages: `sc-error-cli`, `sc-error-http`, `sc-error-py`, and `@synaptic-canvas/sc-error` for TypeScript.

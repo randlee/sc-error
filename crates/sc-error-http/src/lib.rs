@@ -4,6 +4,7 @@
 use sc_error::{Class, Error, standard};
 
 mod document;
+mod reader;
 mod validation;
 pub use document::ErrorDocument;
 pub use validation::validate_document;
