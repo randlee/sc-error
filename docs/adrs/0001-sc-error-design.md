@@ -40,10 +40,13 @@ From then on, sc-compose's ADR-0029 says only how sc-compose uses the crates.
 - Within 0.2.x a release only adds: code that compiles against 0.2.0 keeps compiling, apart from the minimum Rust
   version. It does not change the text of a standard code, the meaning of a JSON key, the rule that codes are equal
   when their text is equal, or the rules in section 4. A later 0.3 may break, and the changelog names each change.
-- Cargo may pair a newer generator with an older `sc-error` of the same 0.x line. So a generator release works with
-  every published `sc-error` of its line. If it needs a new `__private` item, all crates move to the next 0.x
-  version. CI does not check this pairing; generator 0.2.1 with `sc-error` 0.2.0 was
-  tried by hand and works.
+- From 0.2.2 the crates require each other at exactly their own version (`=0.2.2`), so cargo never mixes versions.
+  Rand, 2026-12-27: "sc-error and sc-error-macro and all the other sc-error-* should be version pinned.  they always
+  release together". The pins are in `[workspace.dependencies]` and change with the version.
+- `sc-error` 0.2.0 and 0.2.1 were published without the pin, so cargo may still pair them with a newer generator. So
+  every generator of the 0.2 line works with both. If it needs a new `__private` item, all crates move to 0.3. CI does
+  not check this pairing; generator 0.2.1 with `sc-error` 0.2.0 was tried by hand and works, and the generator did not
+  change in 0.2.2.
 - Users write a caret requirement, such as `sc-error = "0.2"`, not an exact pin: two copies in one build are two
   `Error` types.
 - The minimum Rust version is 1.94.1. It is never newer than the oldest version that a known user builds with. A
