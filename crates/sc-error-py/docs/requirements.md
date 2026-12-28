@@ -1,6 +1,6 @@
 # `sc-error-py` Requirements
 
-**ID Range:** REQ-SEP-0001 through REQ-SEP-0004
+**ID Range:** REQ-SEP-0001 through REQ-SEP-0005
 **Status:** Draft
 **Created:** 2026-12-27
 **Last Updated:** 2026-12-27
@@ -26,7 +26,7 @@ to the sc-error repository later.
 
 | Range | Area | Scope |
 |---|---|---|
-| REQ-SEP-0001 through REQ-SEP-0004 | Requirements | - |
+| REQ-SEP-0001 through REQ-SEP-0005 | Requirements | - |
 
 ---
 
@@ -221,3 +221,31 @@ Amended 2026-12-28 (phase-m, decision D95): release target 0.2.3, all sc-error c
 - [ANC-011](https://github.com/randlee/sc-runtime/blob/develop/docs/plans/phase-m/anchors.json)
 
 ---
+
+## REQ-SEP-0005: Python result conversion
+
+**Status:** Draft
+
+### Requirement Statement
+
+**MUST statements:**
+
+- `sc-error-py` MUST expose a sealed public `IntoPyReturn` trait with `fn into_py_return(self, py: Python<'_>) -> PyResult<PyObject>`, implemented for `Result<T, E>` where `T: IntoPyObject` and `E: Into<sc_error::Error>`.
+- For an `Ok` result, `into_py_return` MUST return the Python object converted from its `T` value.
+- For an `Err` result, `into_py_return` MUST return an `ScError` value converted from its `E` value.
+
+**MUST NOT statements:**
+
+- `into_py_return` MUST NOT return a `PyErr` unless construction of the Python object fails.
+
+### Rationale
+
+Python callers receive a successful value or an `ScError` value through one conversion seam.
+
+### Success Criteria
+
+**Acceptance Criteria:**
+
+- [ ] A compile-time test verifies the public trait signature, implementation bounds, and sealed boundary.
+- [ ] Tests verify the converted value for an `Ok` result and the `ScError` value for an `Err` result.
+- [ ] Tests verify that a `PyErr` is returned only when Python object construction fails.
