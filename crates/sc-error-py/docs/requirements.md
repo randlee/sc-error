@@ -273,7 +273,7 @@ Source: a Python wheel returns a library failure as an ScError value instead of 
 **MUST statements:**
 
 - `sc-error-py` MUST expose `sc_error.assert_sc_error` in its Python module if and only if the Cargo feature `testing` is enabled.
-- `assert_sc_error(obj, code, class_)` MUST treat `obj` as a match if and only if it is an `sc_error.ScError` instance whose `(code, class_)` pair equals the `(code, class_)` arguments as exact strings, and MUST check nothing else about `obj`.
+- `assert_sc_error(obj, code, class_)` MUST treat `obj` as a match if and only if it is an `sc_error.ScError` instance whose `(code, class_)` pair equals the `(code, class_)` arguments as exact strings.
 - When `obj` is a match, `assert_sc_error` MUST return Python `None`.
 - When `obj` is not a match, `assert_sc_error` MUST raise `AssertionError` with a message naming each failed check (type, code, class) and its expected and actual values; for a type mismatch, the actual value is the actual type name with `obj`'s `repr`.
 
