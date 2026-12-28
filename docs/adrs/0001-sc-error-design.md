@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted, 2026-12-27, by Rand Lee. Applies from 0.2.1.
+Accepted, 2026-12-27, by Rand Lee. Applies from 0.2.1. Updated for 0.2.2 on the same day: the `serde` feature, the
+adapter packages in section 7.
 
 The rules were first decided in sc-compose, while the crates lived there. The full
 [decision history](../history/adr-0029-decisions.md) (that project's ADR-0029 D1, D2, D7 and D9 to D11) and the design
@@ -18,22 +19,30 @@ From then on, sc-compose's ADR-0029 says only how sc-compose uses the crates.
 
 ### 1. Scope
 
-- `sc-error` holds one error value for every library. It names no product and depends only on `sc-error-macros`.
-- `sc-error-macros` depends on nothing outside the Rust toolchain. Users depend on `sc-error` only.
-- `sc-error` has no logging and no serde feature. It writes its one JSON document itself.
-- Both crates forbid `unsafe` code. The allocation tests use `allocation-counter`, a development dependency only.
+- `sc-error` holds one error value for every library. It names no product, and its default build depends only on
+  `sc-error-macros`.
+- `sc-error-macros` depends on nothing outside the Rust toolchain. Users do not depend on it directly.
+- `sc-error` has no logging. It writes its one JSON document itself, without serde.
+- The optional `serde` feature, off by default, implements `Serialize` for `Error` by passing on the text of `to_json`.
+  There is no `Deserialize`, because a code refers to a row in the program; `ErrorDocument` in `sc-error-http` is the
+  form for reading. `Error` has no `PartialEq`: compare with `is` and `class_is`.
+  Known gap: the output is right only where serde_json writes the error as a value of its own. In a field with
+  `#[serde(flatten)]`, or in a format other than JSON, the document becomes one text under an internal key of
+  serde_json, without an error. In an internally tagged enum serialization fails.
+- The crates forbid `unsafe` code. The allocation tests use `allocation-counter`, a development dependency only.
 - `fill` defines how a template is filled. The generated enum follows the same rules in its own code, and a test
   compares the two.
 - A feature only adds. It never changes the size, layout or behaviour of `Error`.
 
 ### 2. Versions
 
-- Both crates have the same version and are released together from this repository.
+- All crates and the npm package have the same version and are released together from this repository.
+  Known gap: `release/publish-artifacts.toml` lists only `sc-error-macros` and `sc-error`.
 - Within 0.2.x a release only adds: code that compiles against 0.2.0 keeps compiling, apart from the minimum Rust
   version. It does not change the text of a standard code, the meaning of a JSON key, the rule that codes are equal
   when their text is equal, or the rules in section 4. A later 0.3 may break, and the changelog names each change.
 - Cargo may pair a newer generator with an older `sc-error` of the same 0.x line. So a generator release works with
-  every published `sc-error` of its line. If it needs a new `__private` item, both crates move to the next 0.x
+  every published `sc-error` of its line. If it needs a new `__private` item, all crates move to the next 0.x
   version. CI does not check this pairing; generator 0.2.1 with `sc-error` 0.2.0 was
   tried by hand and works.
 - Users write a caret requirement, such as `sc-error = "0.2"`, not an exact pin: two copies in one build are two
@@ -77,8 +86,8 @@ From then on, sc-compose's ADR-0029 says only how sc-compose uses the crates.
 
 ### 5. The error document
 
-- `Error::to_json` is the one serialized form, described by `crates/sc-error/schema/error-1.json`. An adapter does not
-  reword or reclassify it.
+- `Error::to_json` is the one serialized form, described by `crates/sc-error/schema/error-1.json`. The constant
+  `ERROR_SCHEMA` holds that file, and no other crate exports it. An adapter does not reword or reclassify the document.
 - Every error has a code. The standard codes `ERR_INTERNAL`, `ERR_ARGUMENT`, `ERR_IO` and `ERR_USAGE` cover general
   failures.
 - `Error::io(path, source)` is the way to report an I/O error: it records the path and the source. There is no
@@ -96,8 +105,8 @@ From then on, sc-compose's ADR-0029 says only how sc-compose uses the crates.
   kept by hand.
 - `sc-error` is the reference for every product that adopts this pattern. It ships the schema, documentation with an
   example of the path from library to CLI, to Python and to HTTP, and a conformance test that other adapters reuse.
-  Known gap: neither the example nor a reusable test exists yet. The guide covers the C and Python boundaries, and an
-  adapter writes its own comparison against `full_failure`.
+  Known gap: the README of each adapter (section 7) has an example of its own step, but no example shows the whole
+  path. There is no reusable test, and the adapters here do not use `full_failure` in theirs.
 
 ### 6. The catalog
 
@@ -107,6 +116,20 @@ From then on, sc-compose's ADR-0029 says only how sc-compose uses the crates.
 - An adapter can add an overlay file with its own value for each code, such as an exit status. The same schema
   describes it, as `sc-error/overlay/1`.
 - An optional new field stays at `/1`. Removing or renaming a field, or changing a type, is `/2`.
+
+### 7. The adapters
+
+Each adapter has its own requirements in its `docs/requirements.md`. Each is optional, and `sc-error` depends on none.
+
+| Package | What it adds |
+|---|---|
+| `sc-error-cli` | a table from class to exit code, and the error on stderr as text or as the document |
+| `sc-error-http` | a table from class to HTTP status, the response with the document as its body, and `ErrorDocument`, which reads and validates a document; `axum` is an optional feature |
+| `sc-error-py` | `ScError`, a read-only Python value, and `from_json`; a host crate registers them in its own module |
+| `@synaptic-canvas/sc-error` | the `ScError` type and the `isScError` check for TypeScript, both generated from the schema |
+
+- An application may supply its own table. The defaults cover the standard classes.
+- The Rust side has one validator of the document, in `sc-error-http`. `sc-error-py` uses it.
 
 ## Consequences
 
