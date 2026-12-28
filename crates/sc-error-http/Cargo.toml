@@ -1,0 +1,31 @@
+[package]
+name = "sc-error-http"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "HTTP status mapping and sc-error/1 response bodies for sc-error."
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+keywords = ["error", "http", "axum"]
+categories = ["web-programming", "rust-patterns"]
+
+[dependencies]
+sc-error.workspace = true
+serde = { version = "1", features = ["derive"] }
+# preserve_order: details/cause keys keep wire order; float_roundtrip: exact f64 parse.
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip", "raw_value", "unbounded_depth"] }
+axum = { version = "0.8", optional = true, default-features = false }
+http = "1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt"] }
+
+[features]
+default = []
+axum = ["dep:axum"]
+
+[lints]
+workspace = true

@@ -53,6 +53,22 @@ fn a_variant_equals_its_base_and_only_same_row_tells_them_apart() {
 }
 
 #[test]
+fn error_predicates_use_code_identity_and_effective_class() {
+    let error = old::same_code();
+    assert!(error.is(old::SAME_CODE));
+    assert!(error.is(new::SAME_CODE));
+    assert!(error.is(old::VARIANT));
+    assert!(!error.is(sc_error::standard::ERR_IO));
+    assert!(error.class_is(new::SAME));
+    assert!(!error.class_is(old::ONLY_NAMED));
+
+    let overridden = error.with_class(old::ONLY_NAMED);
+    assert!(overridden.class_is(new::ONLY_NAMED));
+    assert!(!overridden.class_is(old::SAME));
+    assert!(overridden.is(old::SAME_CODE));
+}
+
+#[test]
 fn debug_and_display_name_the_row() {
     assert_eq!(format!("{:?}", old::SAME), "Class(SAME)");
     assert_eq!(old::SAME.to_string(), "SAME");

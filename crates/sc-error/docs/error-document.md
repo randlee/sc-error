@@ -1,6 +1,8 @@
 # Error document `sc-error/1`
 
-`Error::to_json()` is the sole wire writer. Adapters send this text unchanged;
+`Error::to_json()` writes the text of an `Error`. The optional `serde` feature
+gives other serializers the same keys and values, but not always the same bytes. `ErrorDocument::to_json()`
+in `sc-error-http` writes a document that was read. Adapters send this text unchanged;
 `Error::fields()` is the shared reader for text presentations and getters.
 The JSON Schema 2020-12 definition is [`error-1.json`](../schema/error-1.json).
 
@@ -41,20 +43,17 @@ A repeated detail key replaces the value at its first insertion position.
 The keys inside an attached `Field::Object` are written as given, so they must be different.
 Attaching a typed detail also retains its typed Rust read through `detail`.
 
-Standard detail keys used by the libraries are `argument` (name, expected,
-given), `path`, `location`, `include_chain`, `attempted_paths`, `allowed_roots`,
-`extraction`, `diagnostics`, and `output_check`. Position fields are null when
-unknown. A location's original source line takes precedence over an expanded
-render line; its include chain appears separately under `include_chain`.
+The standard codes use the detail keys `argument` (name, expected, given) and `path`.
+Other keys are chosen by the library that declares the row or by the code that attaches the detail.
 `Error::io(path, source)` always carries the affected path and the original
 I/O cause. There is no path-free `From<std::io::Error>` conversion.
 
 Standard codes are ERR_INTERNAL, ERR_ARGUMENT, ERR_IO and ERR_USAGE. Their
 catalog hints are neutral; an adapter may append an occurrence hint naming
 its own flag or route. A caller can override message text without changing
-the code. The standard catalog lives in `docs/errors/sc-error.errors.json`.
+the code. Their catalog is `sc_error::standard::CATALOG`.
 
-The `conformance` feature supplies `full_failure` for adapter tests. Conformance compares the entire document byte-for-byte with the reference.
+The `conformance` feature supplies `full_failure` for adapter tests. An adapter compares its output with `full_failure().to_json()`, the entire document byte for byte.
 Consumer tests may check exact reference fragments under their expected keys. Normalize only known environmental text before comparing surfaces;
 do not drop fields or compare markers as whole-document substrings.
 

@@ -1,0 +1,33 @@
+boundary_id = "BOUNDARY-ScErrorCli"
+owner_package = "sc-error-cli"
+owner_crate_path = "sc_error_cli"
+name = "ScErrorCli"
+
+[public]
+facade = "ExitTable,DEFAULT_EXIT,exit_code,exit_code_for_class,write_text,write_text_parts,write_json,report,report_exit"
+
+[implementation]
+type = "shared_library"
+module = "sc_error_cli"
+visibility = "public"
+constructor = "none"
+
+[composition]
+roots = ["exit_code", "exit_code_for_class", "report"]
+
+[dependencies]
+allowed_dependents = []
+allowed_dependencies = ["sc-error"]
+allowed_dev_dependencies = []
+forbidden_edges = []
+
+[references]
+scope = "outside_owner_crate"
+forbidden = ["ATM_HOME", "agent_team_mail", "atm_core"]
+
+[testing]
+allowed_test_double_paths = []
+forbidden_test_bypasses = []
+
+[status]
+state = "concrete_landed"

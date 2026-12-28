@@ -26,6 +26,14 @@ type Source = Arc<dyn StdError + Send + Sync>;
 /// the message only; the cause chain is reached through
 /// [`std::error::Error::source`] or [`fields`](Self::fields).
 ///
+/// Errors do not implement whole-value equality:
+///
+/// ```compile_fail,E0369
+/// let a = sc_error::Error::internal("a");
+/// let b = sc_error::Error::internal("b");
+/// let _ = a == b;
+/// ```
+///
 /// On 64-bit targets it is at most 64 bytes. Creating, cloning and dropping an
 /// error with up to two typed parameters and nothing attached never allocates,
 /// nor does reading its code, class or severity, or writing its message.
@@ -297,6 +305,12 @@ impl Error {
         self.code
     }
 
+    /// Returns whether this error has the given code.
+    #[must_use]
+    pub fn is(&self, code: Code) -> bool {
+        self.code() == code
+    }
+
     /// Returns the effective class: the override, else the row's class.
     #[must_use]
     pub fn class(&self) -> Class {
@@ -304,6 +318,12 @@ impl Error {
             .as_deref()
             .and_then(|context| context.class)
             .unwrap_or(self.code.class())
+    }
+
+    /// Returns whether this error's effective class matches the given class.
+    #[must_use]
+    pub fn class_is(&self, class: Class) -> bool {
+        self.class() == class
     }
 
     /// Returns the row severity.
@@ -332,31 +352,45 @@ impl Error {
     /// Returns every reportable field at once.
     #[must_use]
     pub fn fields(&self) -> ErrorFields<'_> {
-        let mut cause = Vec::new();
-        let mut next = StdError::source(self);
-        while let Some(source) = next {
-            if let Some(error) = source.downcast_ref::<Self>() {
-                cause.push(Cause::Error {
-                    code: error.code(),
-                    class: error.class(),
-                    message: error.message().into_owned(),
-                    document: error.to_json(),
-                });
-                break;
-            }
-            cause.push(if let Some(io) = source.downcast_ref::<std::io::Error>() {
-                Cause::Io {
-                    message: io.to_string(),
-                    kind: format!("{:?}", io.kind()),
-                    os_error: io.raw_os_error(),
+        let mut fields = self.fields_without_cause();
+        fields.cause = self
+            .sources()
+            .map(|source| {
+                if let Some(error) = source.downcast_ref::<Self>() {
+                    return Cause::Error {
+                        code: error.code(),
+                        class: error.class(),
+                        message: error.message().into_owned(),
+                        document: error.to_json(),
+                    };
                 }
+                if let Some(io) = source.downcast_ref::<std::io::Error>() {
+                    Cause::Io {
+                        message: io.to_string(),
+                        kind: format!("{:?}", io.kind()),
+                        os_error: io.raw_os_error(),
+                    }
+                } else {
+                    Cause::Other {
+                        message: source.to_string(),
+                    }
+                }
+            })
+            .collect();
+        fields
+    }
+
+    pub(crate) fn sources(&self) -> impl Iterator<Item = &(dyn StdError + 'static)> {
+        std::iter::successors(StdError::source(self), |&source| {
+            if source.is::<Self>() {
+                None
             } else {
-                Cause::Other {
-                    message: source.to_string(),
-                }
-            });
-            next = source.source();
-        }
+                source.source()
+            }
+        })
+    }
+
+    pub(crate) fn fields_without_cause(&self) -> ErrorFields<'_> {
         let context = self.context.as_deref();
         let mut hints = context.map_or_else(Vec::new, |context| context.hints.clone());
         let template = self.code.hint();
@@ -390,7 +424,7 @@ impl Error {
             message: self.message(),
             hints,
             details,
-            cause,
+            cause: Vec::new(),
         }
     }
 
