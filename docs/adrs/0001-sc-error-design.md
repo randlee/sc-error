@@ -23,13 +23,11 @@ From then on, sc-compose's ADR-0029 says only how sc-compose uses the crates.
   `sc-error-macros`.
 - `sc-error-macros` depends on nothing outside the Rust toolchain. Users do not depend on it directly.
 - `sc-error` has no logging. It writes its one JSON document itself, without serde.
-- The optional `serde` feature, off by default, implements `Serialize` for `Error` by passing on the text of `to_json`.
+- The optional `serde` feature, off by default, implements `Serialize` for `Error` as a plain map with the keys, order
+  and values of `to_json`. The values are equal, not the bytes: a serializer may spell a number or an escape
+  differently, and only `to_json` gives the exact text. A format without null, such as TOML, refuses a null detail.
   There is no `Deserialize`, because a code refers to a row in the program; `ErrorDocument` in `sc-error-http` is the
   form for reading. `Error` has no `PartialEq`: compare with `is` and `class_is`.
-  Known gap: the output is right only where serde_json writes the error as a value of its own. In a field with
-  `#[serde(flatten)]`, or in a format other than JSON, the document becomes one text under an internal key of
-  serde_json, without an error. In an internally tagged enum serialization fails, and so does
-  `serde_json::to_value` when the details are nested deeper than the limit of serde_json, about 128 levels.
 - The crates forbid `unsafe` code. The allocation tests use `allocation-counter`, a development dependency only.
 - `fill` defines how a template is filled. The generated enum follows the same rules in its own code, and a test
   compares the two.
@@ -38,7 +36,7 @@ From then on, sc-compose's ADR-0029 says only how sc-compose uses the crates.
 ### 2. Versions
 
 - All crates and the npm package have the same version and are released together from this repository.
-  Known gap: `release/publish-artifacts.toml` lists only `sc-error-macros` and `sc-error`.
+  `release/publish-artifacts.toml` lists them all.
 - Within 0.2.x a release only adds: code that compiles against 0.2.0 keeps compiling, apart from the minimum Rust
   version. It does not change the text of a standard code, the meaning of a JSON key, the rule that codes are equal
   when their text is equal, or the rules in section 4. A later 0.3 may break, and the changelog names each change.
@@ -131,8 +129,9 @@ Each adapter has its own requirements in its `docs/requirements.md`. Each is opt
 
 - An application may supply its own table. The defaults cover the standard classes.
 - The Rust side has one validator of the document, in `sc-error-http`. `sc-error-py` uses it.
-  Known gap: `ErrorDocument` refuses details nested deeper than that limit, although `validate_document` accepts them and
-  `sc-error` can write them.
+- `details` and `cause` of a document that is read may each nest at most 128 objects and lists, the outer one included.
+  `validate_document`, `ErrorDocument` and `from_json` in `sc-error-py` refuse a deeper document with the same reason.
+  `sc-error` does not check the depth when it writes.
 
 ## Consequences
 
