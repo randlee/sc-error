@@ -1,9 +1,9 @@
 [workspace]
-members = ["crates/sc-error", "crates/sc-error-macros"]
+members = ["crates/sc-error", "crates/sc-error-macros", "crates/sc-error-cli", "crates/sc-error-http", "crates/sc-error-py"]
 resolver = "2"
 
 [workspace.package]
-version = "0.2.1"
+version = "0.2.2"
 authors = ["Randlee"]
 edition = "2024"
 license = "MIT"
@@ -14,7 +14,9 @@ repository = "https://github.com/randlee/sc-error"
 homepage = "https://docs.rs/sc-error"
 
 [workspace.dependencies]
-sc-error-macros = { path = "crates/sc-error-macros", version = "0.2.1" }
+sc-error-http = { path = "crates/sc-error-http", version = "0.2.2" }
+sc-error = { path = "crates/sc-error", version = "0.2.2" }
+sc-error-macros = { path = "crates/sc-error-macros", version = "0.2.2" }
 
 [workspace.lints.rust]
 ambiguous_negative_literals = "warn"

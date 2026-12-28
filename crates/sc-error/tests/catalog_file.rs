@@ -32,8 +32,17 @@ fn catalog_value(catalog: &sc_error::Catalog) -> Value {
 }
 
 #[test]
+fn exported_schema_matches_the_packaged_file() {
+    assert_eq!(
+        sc_error::ERROR_SCHEMA.as_bytes(),
+        include_bytes!("../schema/error-1.json")
+    );
+}
+
+#[test]
 fn sc_error_schema_required_keys_match_the_document() {
-    let schema: Value = serde_json::from_str(include_str!("../schema/error-1.json")).unwrap();
+    let schema: Value = serde_json::from_str(sc_error::ERROR_SCHEMA).unwrap();
+    assert_eq!(schema["properties"]["schema"]["const"], "sc-error/1");
     let error = sc_error::Error::argument("format", "json", "xml");
     let text = error.to_json();
     let document: Value = serde_json::from_str(&text).unwrap();

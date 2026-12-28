@@ -1,0 +1,23 @@
+{
+  "name": "@synaptic-canvas/sc-error",
+  "version": "0.2.2",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "gen": "node scripts/generate.mjs",
+    "check:gen": "node scripts/generate.mjs --check",
+    "build": "tsc -p .",
+    "test": "npm run check:gen && npm run build && node --test dist/test/guard.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "ajv": "^8.21.0",
+    "json-schema-to-typescript": "^15.0.4",
+    "typescript": "^5.9.3"
+  }
+}

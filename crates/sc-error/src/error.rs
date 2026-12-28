@@ -26,6 +26,14 @@ type Source = Arc<dyn StdError + Send + Sync>;
 /// the message only; the cause chain is reached through
 /// [`std::error::Error::source`] or [`fields`](Self::fields).
 ///
+/// Errors do not implement whole-value equality:
+///
+/// ```compile_fail,E0369
+/// let a = sc_error::Error::internal("a");
+/// let b = sc_error::Error::internal("b");
+/// let _ = a == b;
+/// ```
+///
 /// On 64-bit targets it is at most 64 bytes. Creating, cloning and dropping an
 /// error with up to two typed parameters and nothing attached never allocates,
 /// nor does reading its code, class or severity, or writing its message.
@@ -297,6 +305,12 @@ impl Error {
         self.code
     }
 
+    /// Returns whether this error has the given code.
+    #[must_use]
+    pub fn is(&self, code: Code) -> bool {
+        self.code() == code
+    }
+
     /// Returns the effective class: the override, else the row's class.
     #[must_use]
     pub fn class(&self) -> Class {
@@ -304,6 +318,12 @@ impl Error {
             .as_deref()
             .and_then(|context| context.class)
             .unwrap_or(self.code.class())
+    }
+
+    /// Returns whether this error's effective class matches the given class.
+    #[must_use]
+    pub fn class_is(&self, class: Class) -> bool {
+        self.class() == class
     }
 
     /// Returns the row severity.
