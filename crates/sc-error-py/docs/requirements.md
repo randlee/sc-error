@@ -225,6 +225,7 @@ Amended 2026-12-28 (phase-m, decision D95): release target 0.2.3, all sc-error c
 ## REQ-SEP-0005: Python result conversion
 
 **Status:** Draft
+**Version:** 1.0.0
 
 ### Requirement Statement
 
@@ -257,6 +258,7 @@ Python callers receive a successful value or an `ScError` value through one conv
 ## REQ-SEP-0006: Python error assertion helper
 
 **Status:** Draft
+**Version:** 1.0.0
 
 ### Requirement Statement
 
