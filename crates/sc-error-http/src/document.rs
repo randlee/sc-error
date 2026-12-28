@@ -37,12 +37,12 @@ impl<'de> serde::Deserialize<'de> for ErrorDocument {
             class: fields.class,
             severity: fields.severity,
             message: fields.message,
-            details: serde_json::from_str(fields.details.get()).map_err(D::Error::custom)?,
+            details: validation::parse_value(&fields.details).map_err(D::Error::custom)?,
             hints: fields.hints,
             cause: fields
                 .cause
                 .iter()
-                .map(|link| serde_json::from_str(link.get()))
+                .map(|link| validation::parse_value(link))
                 .collect::<Result<_, _>>()
                 .map_err(D::Error::custom)?,
         })

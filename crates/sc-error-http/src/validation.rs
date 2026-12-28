@@ -4,8 +4,53 @@ use serde::Deserialize;
 use serde_json::value::RawValue;
 use std::collections::BTreeMap;
 
+const MAX_NESTING_DEPTH: usize = 128;
+
 fn invalid(reason: &str) -> Error {
     Error::argument("document", "an sc-error/1 document", reason)
+}
+
+// RawValue has already checked syntax. Count containers without descending the
+// call stack, ignoring delimiters inside strings and their escaped quotes.
+fn check_depth(value: &RawValue, mut depth: usize) -> Result<(), Error> {
+    let mut in_string = false;
+    let mut escaped = false;
+    for byte in value.get().bytes() {
+        if in_string {
+            if escaped {
+                escaped = false;
+            } else if byte == b'\\' {
+                escaped = true;
+            } else if byte == b'"' {
+                in_string = false;
+            }
+        } else {
+            match byte {
+                b'"' => in_string = true,
+                b'{' | b'[' => {
+                    depth += 1;
+                    if depth > MAX_NESTING_DEPTH {
+                        return Err(invalid(&format!(
+                            "details or cause nesting exceeds {MAX_NESTING_DEPTH} containers"
+                        )));
+                    }
+                }
+                b'}' | b']' => depth -= 1,
+                _ => {}
+            }
+        }
+    }
+    Ok(())
+}
+
+pub(crate) fn parse_value(value: &RawValue) -> Result<serde_json::Value, Error> {
+    check_depth(value, 0)?;
+    let mut deserializer = serde_json::Deserializer::from_str(value.get());
+    // The iterative preflight imposes our bound before recursive materialization.
+    deserializer.disable_recursion_limit();
+    serde_json::Value::deserialize(&mut deserializer)
+        .and_then(|value| deserializer.end().map(|()| value))
+        .map_err(|source| invalid("invalid JSON value").with_source(source))
 }
 fn valid_code(code: &str) -> bool {
     code.split('.').all(|part| {
@@ -97,6 +142,11 @@ pub(crate) fn validate<R: std::ops::Deref<Target = RawValue>>(
     document: &RawDocument<R>,
 ) -> Result<(), Error> {
     check_fields(document)?;
+    check_depth(&document.details, 0)?;
+    for link in &document.cause {
+        // The field's root array is one container outside each raw cause link.
+        check_depth(link, 1)?;
+    }
     let mut pending: Vec<&RawValue> = document.cause.iter().map(std::ops::Deref::deref).collect();
     while let Some(cause) = pending.pop() {
         let foreign: BTreeMap<String, &RawValue> = serde_json::from_str(cause.get())
