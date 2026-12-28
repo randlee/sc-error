@@ -14,12 +14,19 @@
   ],
   "crates": [
     {"artifact": "sc-error-macros", "package": "sc-error-macros", "cargo_toml": "crates/sc-error-macros/Cargo.toml", "publish": true, "publish_order": 1, "wait_after_publish_seconds": 30, "verify_registry_visibility": true},
-    {"artifact": "sc-error", "package": "sc-error", "cargo_toml": "crates/sc-error/Cargo.toml", "publish": true, "publish_order": 2, "wait_after_publish_seconds": 0}
+    {"artifact": "sc-error", "package": "sc-error", "cargo_toml": "crates/sc-error/Cargo.toml", "publish": true, "publish_order": 2, "wait_after_publish_seconds": 30, "verify_registry_visibility": true},
+    {"artifact": "sc-error-http", "package": "sc-error-http", "cargo_toml": "crates/sc-error-http/Cargo.toml", "publish": true, "publish_order": 3, "wait_after_publish_seconds": 30, "verify_registry_visibility": true},
+    {"artifact": "sc-error-cli", "package": "sc-error-cli", "cargo_toml": "crates/sc-error-cli/Cargo.toml", "publish": true, "publish_order": 4, "wait_after_publish_seconds": 0},
+    {"artifact": "sc-error-py", "package": "sc-error-py", "cargo_toml": "crates/sc-error-py/Cargo.toml", "publish": true, "publish_order": 5, "wait_after_publish_seconds": 0}
   ],
   "release_binaries": [],
   "python_packages": [],
   "python_distributions": [],
-  "npm_packages": [],
+  "npm_packages": [
+    {"name": "@synaptic-canvas/sc-error", "source": "packages/sc-error-ts"}
+  ],
   "publication_continuity": {},
-  "channels": {}
+  "channels": {
+    "npm": {"workflow": "npm-publish.yml", "dispatch_inputs": {"dry_run": "false"}}
+  }
 }

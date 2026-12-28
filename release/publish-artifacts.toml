@@ -30,4 +30,41 @@ package = "sc-error"
 cargo_toml = "crates/sc-error/Cargo.toml"
 publish = true
 publish_order = 2
+wait_after_publish_seconds = 30
+verify_registry_visibility = true
+[[crates]]
+artifact = "sc-error-http"
+package = "sc-error-http"
+cargo_toml = "crates/sc-error-http/Cargo.toml"
+publish = true
+publish_order = 3
+wait_after_publish_seconds = 30
+verify_registry_visibility = true
+[[crates]]
+artifact = "sc-error-cli"
+package = "sc-error-cli"
+cargo_toml = "crates/sc-error-cli/Cargo.toml"
+publish = true
+publish_order = 4
 wait_after_publish_seconds = 0
+[[crates]]
+artifact = "sc-error-py"
+package = "sc-error-py"
+cargo_toml = "crates/sc-error-py/Cargo.toml"
+publish = true
+publish_order = 5
+wait_after_publish_seconds = 0
+
+
+
+
+
+
+
+
+[[npm_packages]]
+name = "@synaptic-canvas/sc-error"
+source = "packages/sc-error-ts"
+[channels.npm]
+workflow = "npm-publish.yml"
+dispatch_inputs = { dry_run = "false" }
