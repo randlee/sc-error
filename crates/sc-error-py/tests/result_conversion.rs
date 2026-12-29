@@ -46,6 +46,28 @@ fn library_failure_returns_a_python_error_value() {
     });
 }
 
+#[test]
+fn python_error_preserves_suppressed_row_hints() {
+    Python::attach(|py| {
+        let error = sc_error::Error::from_code(sc_error::standard::ERR_INTERNAL, "remote failure")
+            .without_row_hint()
+            .with_hint("remote recovery");
+        let object = into_py_return::<String, _>(Err(error), py).unwrap();
+        let value = object.bind(py);
+        assert_eq!(
+            value
+                .getattr("hints")
+                .unwrap()
+                .extract::<Vec<String>>()
+                .unwrap(),
+            ["remote recovery"]
+        );
+        let json: String = value.call_method0("to_json").unwrap().extract().unwrap();
+        let document: serde_json::Value = serde_json::from_str(&json).unwrap();
+        assert_eq!(document["hints"], serde_json::json!(["remote recovery"]));
+    });
+}
+
 struct DomainFailure;
 impl From<DomainFailure> for sc_error::Error {
     fn from(_: DomainFailure) -> Self {
