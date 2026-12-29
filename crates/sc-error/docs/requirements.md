@@ -1,6 +1,6 @@
 # `sc-error` Requirements
 
-**ID Range:** REQ-SER-0001 through REQ-SER-0003
+**ID Range:** REQ-SER-0001 through REQ-SER-0004
 **Status:** Draft
 **Created:** 2026-12-27
 **Last Updated:** 2026-12-27
@@ -25,7 +25,7 @@ source of for every consuming crate.
 
 | Range | Area | Scope |
 |---|---|---|
-| REQ-SER-0001 through REQ-SER-0003 | Requirements | - |
+| REQ-SER-0001 through REQ-SER-0004 | Requirements | - |
 
 ---
 
@@ -159,3 +159,29 @@ Amended 2026-12-27 (decision D93, arch-comp recheck): the value-equality compari
 - [D80](https://github.com/randlee/sc-runtime/blob/develop/docs/plans/phase-m/decisions.md)
 - [D91](https://github.com/randlee/sc-runtime/blob/develop/docs/plans/phase-m/decisions.md)
 - [D93](https://github.com/randlee/sc-runtime/blob/develop/docs/plans/phase-m/decisions.md)
+
+---
+
+## REQ-SER-0004: Suppress the local row hint
+
+**Status:** Active
+**Version:** 1.0.0
+
+### Requirement Statement
+
+**MUST statements:**
+
+- `sc-error` MUST expose `Error::without_row_hint(self) -> Self`, returning an error whose `fields().hints` and projections omit the local row hint.
+- The error returned by `without_row_hint` MUST preserve the original error's code, class, severity, message, occurrence hints, cause, and other details.
+
+### Rationale
+
+A peer may send recovery text that differs from the local row hint or may send no hint. Suppressing the local row hint preserves the peer's recovery text when its error is decoded and projected.
+
+### Success Criteria
+
+**Acceptance Criteria:**
+
+- [ ] A test verifies that `Error::from_code(c, m).without_row_hint().with_hint(h)` has exactly `[h]` in `fields().hints` and its JSON projection.
+- [ ] A test verifies that the hint list is empty when there are no occurrence hints.
+- [ ] Tests verify that `Display`, `to_json`, and the sc-error-py projection omit the local row hint and that the remaining error information is preserved.

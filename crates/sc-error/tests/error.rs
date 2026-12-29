@@ -9,8 +9,41 @@ mod codes {
     classes { RESOLVE, NOTICE }
     T_MISSING(path) => RESOLVE, Error, "cannot find {path}", "check {path}";
     T_FAMILY => RESOLVE, Error, "family code", "";
+    T_STATIC => RESOLVE, Error, "static code", "local recovery";
     T_NOTE(what) => NOTICE, Warning, "note {what}", "";
     }
+}
+
+#[test]
+fn runtime_code_can_preserve_foreign_hints() {
+    let err = Error::from_code(codes::T_STATIC, "remote failure")
+        .with_class(codes::NOTICE)
+        .with_source(Cause("remote cause"))
+        .with_detail(Located { line: 7 })
+        .without_row_hint()
+        .with_hint("remote recovery");
+    assert_eq!(err.fields().hints, ["remote recovery"]);
+    let json: serde_json::Value = serde_json::from_str(&err.to_json()).unwrap();
+    assert_eq!(json["hints"], serde_json::json!(["remote recovery"]));
+    assert_eq!(err.code(), codes::T_STATIC);
+    assert_eq!(err.class(), codes::NOTICE);
+    assert_eq!(err.severity(), Severity::Error);
+    assert_eq!(err.message(), "remote failure");
+    assert_eq!(err.to_string(), "remote failure");
+    assert_eq!(StdError::source(&err).unwrap().to_string(), "remote cause");
+    assert_eq!(err.detail::<Located>(), Some(&Located { line: 7 }));
+    assert_eq!(err.clone().fields().hints, ["remote recovery"]);
+}
+
+#[test]
+fn without_row_hint_keeps_no_hint_empty_and_preserves_existing_hints() {
+    let bare = Error::from_code(codes::T_STATIC, "remote failure").without_row_hint();
+    assert!(bare.fields().hints.is_empty());
+    let json: serde_json::Value = serde_json::from_str(&bare.to_json()).unwrap();
+    assert_eq!(json["hints"], serde_json::json!([]));
+    let earlier = codes::t_static().with_hint("first").without_row_hint();
+    assert_eq!(earlier.fields().hints, ["first"]);
+    assert_eq!(codes::t_static().fields().hints, ["local recovery"]);
 }
 
 #[derive(Debug)]

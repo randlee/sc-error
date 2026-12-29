@@ -53,6 +53,7 @@ struct Context {
     source: Option<Source>,
     details: Vec<Entry>,
     hints: Vec<String>,
+    suppress_row_hint: bool,
 }
 
 #[derive(Clone)]
@@ -106,7 +107,8 @@ pub struct ErrorFields<'a> {
     /// Rendered occurrence message.
     pub message: Cow<'a, str>,
     /// Occurrence hints in attachment order, followed by the row hint. Empty when the row
-    /// declares none, or when [`Error::from_code`] left it out.
+    /// declares none, when [`Error::from_code`] left it out, or when
+    /// [`Error::without_row_hint`] suppresses it and no occurrence hints remain.
     pub hints: Vec<String>,
     /// Structured details in first-insertion order.
     pub details: Vec<(&'static str, Field)>,
@@ -221,6 +223,13 @@ impl Error {
     #[must_use]
     pub fn with_hint(mut self, hint: impl Display) -> Self {
         self.context().hints.push(hint.to_string());
+        self
+    }
+
+    /// Suppresses the row hint while preserving occurrence hints and other error fields.
+    #[must_use]
+    pub fn without_row_hint(mut self) -> Self {
+        self.context().suppress_row_hint = true;
         self
     }
 
@@ -395,7 +404,7 @@ impl Error {
         let mut hints = context.map_or_else(Vec::new, |context| context.hints.clone());
         let template = self.code.hint();
         let known = self.inline[0].is_some() || next_placeholder(template.as_bytes(), 0).is_none();
-        if known {
+        if known && !context.is_some_and(|context| context.suppress_row_hint) {
             let mut hint = String::new();
             let _ = self.write_template(&mut hint, template);
             hints.push(hint);
