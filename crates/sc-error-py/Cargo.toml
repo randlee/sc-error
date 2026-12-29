@@ -19,6 +19,9 @@ workspace = true
 [lib]
 crate-type = ["rlib"]
 
+[features]
+testing = []
+
 [dependencies]
 sc-error.workspace = true
 sc-error-http.workspace = true

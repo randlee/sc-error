@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.4
+
+- Added `sc-error-py::into_py_return` to convert Rust results to Python values or `ScError` values.
+- Added the `testing` feature and its `assert_sc_error` helper for Python wheel tests.
+
 ## 0.2.3
 
 - Fixed: `sc-error-http` no longer enables serde_json `preserve_order`, `float_roundtrip` or
