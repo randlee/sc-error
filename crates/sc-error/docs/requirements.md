@@ -1,9 +1,9 @@
 # `sc-error` Requirements
 
-**ID Range:** REQ-SER-0001 through REQ-SER-0003
+**ID Range:** REQ-SER-0001 through REQ-SER-0004
 **Status:** Draft
 **Created:** 2026-12-27
-**Last Updated:** 2026-12-27
+**Last Updated:** 2026-12-31
 **Owner:** sc-runtime maintainers
 
 ---
@@ -25,7 +25,7 @@ source of for every consuming crate.
 
 | Range | Area | Scope |
 |---|---|---|
-| REQ-SER-0001 through REQ-SER-0003 | Requirements | - |
+| REQ-SER-0001 through REQ-SER-0004 | Requirements | - |
 
 ---
 
@@ -159,3 +159,39 @@ Amended 2026-12-27 (decision D93, arch-comp recheck): the value-equality compari
 - [D80](https://github.com/randlee/sc-runtime/blob/develop/docs/plans/phase-m/decisions.md)
 - [D91](https://github.com/randlee/sc-runtime/blob/develop/docs/plans/phase-m/decisions.md)
 - [D93](https://github.com/randlee/sc-runtime/blob/develop/docs/plans/phase-m/decisions.md)
+
+---
+
+## REQ-SER-0004: `Error::without_row_hint` removes the row hint from an error
+
+**Status:** Active
+**Version:** 1.0.0
+**Created:** 2026-12-31
+**Last Updated:** 2026-12-31
+
+### Requirement Statement
+
+Source: randlee/sc-error issue #26, from atm-core finding atm-phase-bx.66, requested by owner Rand. `sc_error::Error` gains the public method `pub fn without_row_hint(self) -> Self`.
+
+**MUST statements:**
+
+- For an error returned by `without_row_hint()`, `fields().hints` MUST equal that error's occurrence hints, in attachment order.
+- `without_row_hint()` MUST return an error with the same code, class, severity and message as the error it consumes.
+
+### Rationale
+
+A consumer that decodes a peer's error with `Error::from_code(code, message)` and then adds the peer's hints with `with_hint` would otherwise show the local row hint, which the peer never sent. When the two versions' row hints differ, or the peer sent no hint, re-encoding the decoded error changes its bytes. `Display`, `to_json` and the `sc-error-py` projection are built from `fields()`, so removing the row hint there keeps the peer's recovery text exact in every projection. The method is additive and ships in 0.2.5.
+
+### Success Criteria
+
+**Acceptance Criteria:**
+
+- [ ] A test asserts `from_code(c, m).without_row_hint().with_hint(h)` reads back exactly `[h]` from `fields().hints` and from the `hints` of `to_json`, for a code `c` whose row has a hint.
+- [ ] A test asserts that, with no occurrence hints, `from_code(c, m).without_row_hint()` reads back exactly `[]`.
+- [ ] A test asserts the code, class and message are unchanged by `without_row_hint()`.
+
+### Related Documents
+
+**External References:**
+
+- [randlee/sc-error#26](https://github.com/randlee/sc-error/issues/26)

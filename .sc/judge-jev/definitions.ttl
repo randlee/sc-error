@@ -1,0 +1,11 @@
+@prefix jj: <urn:judge-jev:ontology#> .
+@prefix d:  <urn:judge-jev:definition:> .
+@prefix a:  <urn:judge-jev:attachment:> .
+
+d:row-hint a jj:Definition ; jj:term "row hint" ; jj:text "The hint text from the error code's table row, which `fields().hints` appends after the occurrence hints." ;
+    jj:source "crates/sc-error/src/error.rs" ; jj:attachedTo a:row-hint-1 .
+a:row-hint-1 a jj:Attachment ; jj:record <urn:raptor:repo:sc-error#REQ-SER-0004> .
+
+d:occurrence-hints a jj:Definition ; jj:term "occurrence hints" ; jj:text "The non-empty hints added to one error with `with_hint`, in the order they were added." ;
+    jj:source "crates/sc-error/src/error.rs" ; jj:attachedTo a:occurrence-hints-1 .
+a:occurrence-hints-1 a jj:Attachment ; jj:record <urn:raptor:repo:sc-error#REQ-SER-0004> .
