@@ -1,0 +1,1038 @@
+{
+  "success": true,
+  "error": null,
+  "data": {
+    "dry_run": false,
+    "pairs": 73,
+    "requests": 10,
+    "skipped": [],
+    "entries": [
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SER-0001",
+        "statement_index": 1,
+        "statement": "The `sc-error` crate MUST export `pub const ERROR_SCHEMA: &str` defined as `include_str!(\"../schema/error-1.json\")`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.03,
+          "unrelated": 0.97
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SER-0001",
+        "statement_index": 2,
+        "statement": "The published `sc-error` crate package MUST include the file `schema/error-1.json`, so that `cargo package --list -p sc-error` lists it.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.05,
+          "unrelated": 0.95
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SER-0001",
+        "statement_index": 3,
+        "statement": "The text of `ERROR_SCHEMA` MUST equal the bytes of the packaged file `schema/error-1.json`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.02,
+          "unrelated": 0.98
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SER-0001",
+        "statement_index": 4,
+        "statement": "A crate other than `sc-error`, including `sc-error-http`, MUST NOT re-export `ERROR_SCHEMA`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.03,
+          "unrelated": 0.97
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SER-0002",
+        "statement_index": 1,
+        "statement": "`Error::is(code)` MUST return true exactly when `Error::code()` equals `code`.",
+        "overlap_p": 0.02,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.01,
+          "both": 0.0,
+          "compatible": 0.12,
+          "unrelated": 0.87
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SER-0002",
+        "statement_index": 2,
+        "statement": "`Error::class_is(class)` MUST return true exactly when `Error::class()` equals `class`.",
+        "overlap_p": 0.01,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.15,
+          "unrelated": 0.85
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SER-0002",
+        "statement_index": 3,
+        "statement": "`sc_error::Error` MUST NOT implement `PartialEq`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.01,
+          "both": 0.0,
+          "compatible": 0.1,
+          "unrelated": 0.89
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SER-0003",
+        "statement_index": 1,
+        "statement": "With the `serde` feature on, `serde_json::to_value(&error)` MUST equal the JSON value parsed from `Error::to_json()` of the same error.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.01,
+          "B restricts A": 0.01,
+          "both": 0.0,
+          "compatible": 0.14,
+          "unrelated": 0.84
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SER-0003",
+        "statement_index": 2,
+        "statement": "The `serde` feature of `crates/sc-error/Cargo.toml` MUST enable only the optional dependency `serde`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SER-0003",
+        "statement_index": 3,
+        "statement": "With the `serde` feature off, `cargo tree -p sc-error -e normal` MUST list neither the `serde` crate nor the `serde_json` crate.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SER-0003",
+        "statement_index": 4,
+        "statement": "`sc_error::Error` MUST NOT implement `serde::Deserialize`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.03,
+          "unrelated": 0.97
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEC-0001",
+        "statement_index": 1,
+        "statement": "The only normal dependency that the `crates/sc-error-cli/Cargo.toml` manifest declares MUST be `sc-error`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEC-0001",
+        "statement_index": 2,
+        "statement": "The crate MUST be published to crates.io under the name `sc-error-cli` at version `0.2.4`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEC-0001",
+        "statement_index": 3,
+        "statement": "The `crates/sc-error-cli/Cargo.toml` manifest MUST declare its `sc-error` dependency as `sc-error.workspace = true`, the randlee/sc-error workspace dependency at version `0.2.4`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEC-0002",
+        "statement_index": 1,
+        "statement": "The exit code for an `sc_error::Error` MUST be the exit code that the class-to-exit-code table gives for the error's class.",
+        "overlap_p": 0.06,
+        "relation": {
+          "A restricts B": 0.03,
+          "B restricts A": 0.03,
+          "both": 0.0,
+          "compatible": 0.45,
+          "unrelated": 0.49
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEC-0002",
+        "statement_index": 2,
+        "statement": "The default class-to-exit-code table MUST map the classes `ARGUMENT` and `USAGE` to exit code 2.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.02,
+          "unrelated": 0.98
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEC-0002",
+        "statement_index": 3,
+        "statement": "The exit code for an `sc_error::Error` whose class has no entry in the class-to-exit-code table MUST be 1.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.07,
+          "unrelated": 0.93
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEC-0002",
+        "statement_index": 4,
+        "statement": "The crate MUST export the public function `exit_code_for_class(class: &str, table: &ExitTable) -> u8`, which returns the exit code for a class name, for the generated CLI of REQ-RUN-0709.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.08,
+          "unrelated": 0.92
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEC-0003",
+        "statement_index": 1,
+        "statement": "In text rendering, the crate MUST write to stderr the error message on the first line, followed by each hint of the error on its own line.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.03,
+          "B restricts A": 0.01,
+          "both": 0.01,
+          "compatible": 0.17,
+          "unrelated": 0.78
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEC-0003",
+        "statement_index": 2,
+        "statement": "In JSON rendering, the crate MUST write to stderr the string `Error::to_json` returns for the error, on one line.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.01,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.06,
+          "unrelated": 0.93
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEC-0003",
+        "statement_index": 3,
+        "statement": "The crate MUST export the public function `write_text_parts(out: &mut dyn Write, message: &str, hints: impl IntoIterator<Item = impl AsRef<str>>) -> io::Result<()>`, which writes the text rendering from a message and hints, for the generated CLI of REQ-RUN-0709.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.07,
+          "unrelated": 0.93
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEC-0004",
+        "statement_index": 1,
+        "statement": "The `crates/sc-error-cli` folder of the randlee/sc-error repository MUST hold the requirement records of `sc-error-cli` in its own `crates/sc-error-cli/docs/` folder.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.0,
+          "unrelated": 1.0
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEC-0004",
+        "statement_index": 2,
+        "statement": "`sc-error-cli` 0.2.4 MUST be published to crates.io before every sc-runtime crate that depends on it is published.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEC-0004",
+        "statement_index": 3,
+        "statement": "The pull-request CI of the randlee/sc-error repository MUST run the tests of `sc-error-cli` with `crates/sc-error-cli` as the working directory.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEC-0004",
+        "statement_index": 4,
+        "statement": "The `crates/sc-error-cli/Cargo.toml` manifest MUST declare `version.workspace = true`, as a member of the randlee/sc-error repository's Cargo workspace.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEC-0005",
+        "statement_index": 1,
+        "statement": "`report_exit(error, json, table)` MUST write to stderr the same bytes that `report(error, json, table)` writes.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.01,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.03,
+          "unrelated": 0.96
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEC-0005",
+        "statement_index": 2,
+        "statement": "`report_exit(error, json, table)` MUST return `ExitCode::from(exit_code(error, table))`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.02,
+          "unrelated": 0.98
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEH-0001",
+        "statement_index": 1,
+        "statement": "The `crates/sc-error-http/Cargo.toml` manifest MUST declare its `sc-error` dependency as `sc-error.workspace = true`, the randlee/sc-error workspace dependency at version `0.2.4`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.02,
+          "unrelated": 0.98
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEH-0001",
+        "statement_index": 2,
+        "statement": "The crate MUST be published to crates.io under the name `sc-error-http` at version `0.2.4`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.02,
+          "unrelated": 0.98
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEH-0001",
+        "statement_index": 3,
+        "statement": "The `crates/sc-error-http/Cargo.toml` manifest MUST NOT declare a dependency on any sc-runtime crate.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEH-0002",
+        "statement_index": 1,
+        "statement": "The HTTP status for an `sc_error::Error` MUST be the status that the class-to-status table gives for the error's class.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.01,
+          "B restricts A": 0.01,
+          "both": 0.0,
+          "compatible": 0.18,
+          "unrelated": 0.8
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEH-0002",
+        "statement_index": 2,
+        "statement": "The default class-to-status table MUST contain exactly the four entries of the table above.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEH-0002",
+        "statement_index": 3,
+        "statement": "The HTTP status for an `sc_error::Error` whose class has no entry in the class-to-status table MUST be 500.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.03,
+          "unrelated": 0.97
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEH-0003",
+        "statement_index": 1,
+        "statement": "The HTTP response body for an `sc_error::Error` MUST be byte-equal to the string `Error::to_json` returns for that error.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.02,
+          "B restricts A": 0.01,
+          "both": 0.0,
+          "compatible": 0.24,
+          "unrelated": 0.73
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEH-0003",
+        "statement_index": 2,
+        "statement": "The HTTP response for an `sc_error::Error` MUST carry the `Content-Type` header value `application/json`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.03,
+          "unrelated": 0.97
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEH-0004",
+        "statement_index": 1,
+        "statement": "With the cargo feature `axum` enabled, the crate MUST provide an implementation of `axum::response::IntoResponse` that produces the HTTP response for an `sc_error::Error`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.02,
+          "unrelated": 0.98
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEH-0004",
+        "statement_index": 2,
+        "statement": "The `default` feature list of `crates/sc-error-http/Cargo.toml` MUST NOT include the `axum` feature.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.0,
+          "unrelated": 1.0
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEH-0006",
+        "statement_index": 1,
+        "statement": "The `crates/sc-error-http` folder of the randlee/sc-error repository MUST hold the requirement records of `sc-error-http` in its own `crates/sc-error-http/docs/` folder.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.0,
+          "unrelated": 1.0
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEH-0006",
+        "statement_index": 2,
+        "statement": "`sc-error-http` 0.2.4 MUST be published to crates.io before every sc-runtime crate that depends on it is published.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEH-0006",
+        "statement_index": 3,
+        "statement": "The pull-request CI of the randlee/sc-error repository MUST run the tests of `sc-error-http` with `crates/sc-error-http` as the working directory.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEH-0006",
+        "statement_index": 4,
+        "statement": "The `crates/sc-error-http/Cargo.toml` manifest MUST declare `version.workspace = true`, as a member of the randlee/sc-error repository's Cargo workspace.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.0,
+          "unrelated": 1.0
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEH-0007",
+        "statement_index": 1,
+        "statement": "`status_or` and `status_for_class_or` MUST return `default` for a class that has no entry in the class-to-status table.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.0,
+          "unrelated": 1.0
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEP-0001",
+        "statement_index": 1,
+        "statement": "The `crates/sc-error-py/Cargo.toml` manifest MUST declare its `sc-error` dependency as `sc-error.workspace = true`, the randlee/sc-error workspace dependency at version `0.2.4`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.02,
+          "unrelated": 0.98
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEP-0001",
+        "statement_index": 2,
+        "statement": "The `crates/sc-error-py/Cargo.toml` manifest MUST declare its `sc-error-http` dependency as `sc-error-http.workspace = true`, the randlee/sc-error workspace dependency at version `0.2.4`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEP-0001",
+        "statement_index": 3,
+        "statement": "The `crates/sc-error-py/Cargo.toml` manifest MUST declare a dependency on `pyo3`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEP-0001",
+        "statement_index": 4,
+        "statement": "The `crates/sc-error-py/Cargo.toml` manifest MUST declare a dependency on `serde_json` with the caret version requirement `1`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.0,
+          "unrelated": 1.0
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEP-0001",
+        "statement_index": 5,
+        "statement": "The crate MUST be published to crates.io under the name `sc-error-py` at version `0.2.4`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.02,
+          "unrelated": 0.98
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEP-0001",
+        "statement_index": 6,
+        "statement": "The `crates/sc-error-py/Cargo.toml` manifest MUST NOT declare a dependency on any sc-runtime crate.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEP-0002",
+        "statement_index": 1,
+        "statement": "Assigning to any attribute of an `ScError` instance MUST raise a Python `AttributeError`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.03,
+          "B restricts A": 0.02,
+          "both": 0.01,
+          "compatible": 0.18,
+          "unrelated": 0.76
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEP-0002",
+        "statement_index": 2,
+        "statement": "An `ScError` built from an `sc_error::Error` MUST expose the attributes `code`, `class_`, `severity`, `message`, `details` and `hints`, each equal to its document field in that error's sc-error/1 document.",
+        "overlap_p": 0.4,
+        "relation": {
+          "A restricts B": 0.05,
+          "B restricts A": 0.04,
+          "both": 0.01,
+          "compatible": 0.51,
+          "unrelated": 0.39
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEP-0002",
+        "statement_index": 3,
+        "statement": "The `code` attribute of an `ScError` MUST be a Python `str`.",
+        "overlap_p": 0.02,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.01,
+          "both": 0.0,
+          "compatible": 0.13,
+          "unrelated": 0.86
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEP-0002",
+        "statement_index": 4,
+        "statement": "The `to_json()` method of an `ScError` MUST return a string equal to the string `Error::to_json` returns for the `sc_error::Error` it was built from.",
+        "overlap_p": 0.01,
+        "relation": {
+          "A restricts B": 0.02,
+          "B restricts A": 0.01,
+          "both": 0.0,
+          "compatible": 0.17,
+          "unrelated": 0.8
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEP-0003",
+        "statement_index": 1,
+        "statement": "A function of `sc-error-py` that meets a library failure MUST return an `ScError` value to its Python caller instead of raising a Python exception.",
+        "overlap_p": 0.01,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.01,
+          "both": 0.0,
+          "compatible": 0.09,
+          "unrelated": 0.9
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEP-0004",
+        "statement_index": 1,
+        "statement": "The `crates/sc-error-py` folder of the randlee/sc-error repository MUST hold the requirement records of `sc-error-py` in its own `crates/sc-error-py/docs/` folder.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.0,
+          "unrelated": 1.0
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEP-0004",
+        "statement_index": 2,
+        "statement": "`sc-error-py` 0.2.4 MUST be published to crates.io before every sc-runtime crate that depends on it is published.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEP-0004",
+        "statement_index": 3,
+        "statement": "The pull-request CI of the randlee/sc-error repository MUST run the tests of `sc-error-py` with `crates/sc-error-py` as the working directory.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEP-0004",
+        "statement_index": 4,
+        "statement": "The `crates/sc-error-py/Cargo.toml` manifest MUST declare `version.workspace = true`, as a member of the randlee/sc-error repository's Cargo workspace.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEP-0005",
+        "statement_index": 1,
+        "statement": "`sc-error-py` MUST expose `pub fn into_py_return<T, E>(result: Result<T, E>, py: Python<'_>) -> PyResult<Py<PyAny>>` where `T: IntoPyObject` and `E: Into<sc_error::Error>`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.01,
+          "B restricts A": 0.01,
+          "both": 0.0,
+          "compatible": 0.17,
+          "unrelated": 0.81
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEP-0005",
+        "statement_index": 2,
+        "statement": "For an `Ok` result, `into_py_return` MUST return the Python object converted from its `T` value.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.03,
+          "unrelated": 0.97
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEP-0005",
+        "statement_index": 3,
+        "statement": "For an `Err` result, `into_py_return` MUST return an `ScError` value converted from its `E` value.",
+        "overlap_p": 0.01,
+        "relation": {
+          "A restricts B": 0.01,
+          "B restricts A": 0.01,
+          "both": 0.0,
+          "compatible": 0.06,
+          "unrelated": 0.92
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEP-0005",
+        "statement_index": 4,
+        "statement": "`into_py_return` MUST NOT return a `PyErr` unless construction of the Python object fails.",
+        "overlap_p": 0.01,
+        "relation": {
+          "A restricts B": 0.01,
+          "B restricts A": 0.02,
+          "both": 0.01,
+          "compatible": 0.1,
+          "unrelated": 0.86
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEP-0006",
+        "statement_index": 1,
+        "statement": "`sc-error-py` MUST expose `sc_error.assert_sc_error` in its Python module if and only if the Cargo feature `testing` is enabled.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEP-0006",
+        "statement_index": 2,
+        "statement": "`assert_sc_error(obj, code, class_)` MUST treat `obj` as a match if and only if it is an `sc_error.ScError` instance whose `(code, class_)` pair equals the `(code, class_)` arguments as exact strings.",
+        "overlap_p": 0.01,
+        "relation": {
+          "A restricts B": 0.01,
+          "B restricts A": 0.01,
+          "both": 0.0,
+          "compatible": 0.08,
+          "unrelated": 0.9
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEP-0006",
+        "statement_index": 3,
+        "statement": "When `obj` is a match, `assert_sc_error` MUST return Python `None`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.04,
+          "unrelated": 0.96
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SEP-0006",
+        "statement_index": 4,
+        "statement": "When `obj` is not a match, `assert_sc_error` MUST raise `AssertionError` with a message naming each failed check (type, code, class) and its expected and actual values; for a type mismatch, the actual value is the actual type name with `obj`'s `repr`.",
+        "overlap_p": 0.01,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.04,
+          "unrelated": 0.96
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SET-0001",
+        "statement_index": 1,
+        "statement": "The package in `packages/sc-error-ts` MUST be published to the npm registry under the name `@synaptic-canvas/sc-error` at version `0.2.2`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SET-0001",
+        "statement_index": 2,
+        "statement": "The `packages/sc-error-ts/package.json` manifest MUST NOT declare a dependency on any sc-runtime package.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.0,
+          "unrelated": 1.0
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SET-0002",
+        "statement_index": 1,
+        "statement": "The package MUST export a TypeScript type `ScError` generated from sc-error's `schema/error-1.json`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.03,
+          "unrelated": 0.97
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SET-0002",
+        "statement_index": 2,
+        "statement": "The package MUST export a type guard for `ScError` that returns `true` for a value exactly when that value is valid against `schema/error-1.json`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.01,
+          "both": 0.0,
+          "compatible": 0.14,
+          "unrelated": 0.85
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SET-0003",
+        "statement_index": 1,
+        "statement": "The package's build check MUST fail when the `ScError` type in the package differs from the type generated from `schema/error-1.json`.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.01,
+          "both": 0.0,
+          "compatible": 0.06,
+          "unrelated": 0.93
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SET-0004",
+        "statement_index": 1,
+        "statement": "The `packages/sc-error-ts` folder of the randlee/sc-error repository MUST hold the requirement records of `@synaptic-canvas/sc-error` in its own `packages/sc-error-ts/docs/` folder.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.03,
+          "unrelated": 0.97
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SET-0004",
+        "statement_index": 2,
+        "statement": "`@synaptic-canvas/sc-error` 0.2.2 MUST be published to the npm registry before `sc-runtime-ui` is published.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.01,
+          "both": 0.0,
+          "compatible": 0.08,
+          "unrelated": 0.91
+        }
+      },
+      {
+        "item": "REQ-SER-0004",
+        "partner": "REQ-SET-0004",
+        "statement_index": 3,
+        "statement": "The pull-request CI of the randlee/sc-error repository MUST run the tests of `@synaptic-canvas/sc-error` with `packages/sc-error-ts` as the working directory.",
+        "overlap_p": 0.0,
+        "relation": {
+          "A restricts B": 0.0,
+          "B restricts A": 0.0,
+          "both": 0.0,
+          "compatible": 0.01,
+          "unrelated": 0.99
+        }
+      }
+    ],
+    "model": "jev-1.14.0",
+    "models": [
+      "jev-1.14.0"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{"candidate":"REQ-SER-0004","index":".sc/judge-jev/author/REQ-SER-0004/index.json","index_generated":"2027-01-01T05:31:26.640010+00:00",
+ "compared_records":["REQ-SER-0001","REQ-SER-0002","REQ-SER-0003","REQ-SEC-0001","REQ-SEC-0002","REQ-SEC-0003","REQ-SEC-0004","REQ-SEC-0005","REQ-SEH-0001","REQ-SEH-0002","REQ-SEH-0003","REQ-SEH-0004","REQ-SEH-0005","REQ-SEH-0006","REQ-SEH-0007","REQ-SEP-0001","REQ-SEP-0002","REQ-SEP-0003","REQ-SEP-0004","REQ-SEP-0005","REQ-SEP-0006","REQ-SET-0001","REQ-SET-0002","REQ-SET-0003","REQ-SET-0004"],
+ "method":"crosscheck --split against all 24 other REQs (run REQ-SER-0004-review, 73 statement pairs, none skipped); REQ-SEH-0005 read whole from the index because its pre-existing dangling references (REQ-CMD-0001/0002/0006) block crosscheck",
+ "leads_reviewed":[
+  {"b":"REQ-SEP-0002.s2","shared":"hints of the sc-error/1 document","relation":"compatible: ScError.hints equals the document field, so the row hint suppression flows through"},
+  {"b":"REQ-SEC-0003.s1","shared":"hints rendered to stderr","relation":"compatible: renders each hint the error has"},
+  {"b":"REQ-SEH-0003.s1","shared":"Error::to_json bytes","relation":"compatible"},
+  {"b":"REQ-SEH-0005","shared":"byte-exact round trip of the document","relation":"compatible: covers ErrorDocument; REQ-SER-0004 covers rebuilding an Error"},
+  {"b":"REQ-SEC-0002.s1","shared":"class","relation":"unrelated"}],
+ "not_in_corpus":["docs/adrs/0001-sc-error-design.md is not a Raptor record (MISSING_ID), so it is not in the index"],
+ "findings":[]}
